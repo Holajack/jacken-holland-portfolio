@@ -39,65 +39,59 @@ export default async function BlogPostPage({ params }: BlogPostPageProps) {
   return (
     <main className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
       <article className="container mx-auto max-w-4xl">
-        <FadeIn>
-          <Link
-            href="/blog"
-            className="inline-flex items-center text-terminal-green hover:text-terminal-green-dark transition-colors duration-200 mb-8"
+        <Link
+          href="/blog"
+          className="inline-flex items-center text-terminal-green hover:text-terminal-green-dark transition-colors duration-200 mb-8"
+        >
+          <svg
+            className="w-4 h-4 mr-2"
+            fill="none"
+            stroke="currentColor"
+            viewBox="0 0 24 24"
           >
-            <svg
-              className="w-4 h-4 mr-2"
-              fill="none"
-              stroke="currentColor"
-              viewBox="0 0 24 24"
-            >
-              <path
-                strokeLinecap="round"
-                strokeLinejoin="round"
-                strokeWidth={2}
-                d="M10 19l-7-7m0 0l7-7m-7 7h18"
-              />
-            </svg>
-            Back to Blog
-          </Link>
-        </FadeIn>
-
-        <FadeIn delay={100}>
-          <div className="mb-8">
-            <div className="terminal-prompt text-sm text-text-muted mb-2">
-              jacken@blog:~$ cat {params.slug}.md
-            </div>
-            <h1 className="text-4xl sm:text-5xl font-black text-text-primary mb-4">
-              {post.title}
-            </h1>
-
-            <div className="flex flex-wrap items-center gap-4 text-text-muted mb-6">
-              <span>{formatDate(post.date)}</span>
-              <span>•</span>
-              <span>{post.readTime}</span>
-              <span>•</span>
-              <span>by {post.author}</span>
-            </div>
-
-            {post.tags && post.tags.length > 0 && (
-              <div className="flex flex-wrap gap-2">
-                {post.tags.map((tag) => (
-                  <span key={tag} className="badge">
-                    {tag}
-                  </span>
-                ))}
-              </div>
-            )}
-          </div>
-        </FadeIn>
-
-        <FadeIn delay={200}>
-          <div className="border-t border-text-muted/30 pt-8">
-            <div
-              className="prose prose-invert max-w-none"
-              dangerouslySetInnerHTML={{ __html: post.content }}
+            <path
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              strokeWidth={2}
+              d="M10 19l-7-7m0 0l7-7m-7 7h18"
             />
+          </svg>
+          Back to Blog
+        </Link>
+
+        <div className="mb-8">
+          <div className="terminal-prompt text-sm text-text-muted mb-2">
+            jacken@blog:~$ cat {params.slug}.md
           </div>
-        </FadeIn>
+          <h1 className="text-4xl sm:text-5xl font-black text-text-primary mb-4">
+            {post.title}
+          </h1>
+
+          <div className="flex flex-wrap items-center gap-4 text-text-muted mb-6">
+            <span>{formatDate(post.date)}</span>
+            <span>•</span>
+            <span>{post.readTime}</span>
+            <span>•</span>
+            <span>by {post.author}</span>
+          </div>
+
+          {post.tags && post.tags.length > 0 && (
+            <div className="flex flex-wrap gap-2">
+              {post.tags.map((tag) => (
+                <span key={tag} className="badge">
+                  {tag}
+                </span>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="border-t border-text-muted/30 pt-8">
+          <div
+            className="prose max-w-none"
+            dangerouslySetInnerHTML={{ __html: post.content }}
+          />
+        </div>
 
         <FadeIn delay={300}>
           <div className="mt-12 pt-8 border-t border-text-muted/30">
