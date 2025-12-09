@@ -1,0 +1,13 @@
+{
+  "buildCommand": "cd jacken-holland-portfolio && npm install && npm run build",
+  "outputDirectory": "jacken-holland-portfolio/.next",
+  "devCommand": "cd jacken-holland-portfolio && npm run dev",
+  "installCommand": "cd jacken-holland-portfolio && npm install",
+  "framework": "nextjs",
+  "rewrites": [
+    {
+      "source": "/(.*)",
+      "destination": "/jacken-holland-portfolio/$1"
+    }
+  ]
+}
