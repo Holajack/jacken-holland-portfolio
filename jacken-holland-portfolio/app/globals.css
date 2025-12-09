@@ -1,0 +1,189 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+  }
+
+  body {
+    @apply font-mono antialiased bg-terminal-black text-text-primary;
+  }
+
+  /* Terminal cursor effect */
+  .terminal-cursor::after {
+    content: '|';
+    @apply text-terminal-green animate-terminal-cursor ml-0.5;
+  }
+}
+
+@layer components {
+  /* Button styles */
+  .btn {
+    @apply inline-flex items-center justify-center gap-2 px-6 py-3 font-semibold rounded-lg transition-all duration-200;
+  }
+
+  .btn-primary {
+    @apply bg-terminal-green text-terminal-black border-2 border-terminal-green hover:bg-terminal-green-dark hover:-translate-y-0.5 hover:shadow-lg hover:shadow-terminal-green/20;
+  }
+
+  .btn-secondary {
+    @apply bg-transparent text-terminal-green border-2 border-terminal-green hover:bg-terminal-green hover:text-terminal-black hover:-translate-y-0.5;
+  }
+
+  /* Typography styles */
+  .section-title {
+    @apply text-4xl lg:text-5xl font-black text-terminal-green mb-8;
+  }
+
+  .terminal-prompt {
+    @apply text-terminal-green font-mono;
+  }
+
+  /* Grid background */
+  .grid-background {
+    background-image:
+      linear-gradient(rgba(0, 255, 159, 0.03) 1px, transparent 1px),
+      linear-gradient(90deg, rgba(0, 255, 159, 0.03) 1px, transparent 1px);
+    background-size: 50px 50px;
+  }
+
+  /* Card styles */
+  .card {
+    @apply bg-terminal-black-lighter border border-text-muted/30 rounded-lg p-6 transition-all duration-300;
+  }
+
+  .card-hover {
+    @apply hover:border-terminal-green hover:-translate-y-1 hover:shadow-lg hover:shadow-terminal-green/10;
+  }
+
+  /* Link styles */
+  .link {
+    @apply text-terminal-green hover:text-terminal-green-dark transition-colors duration-200 underline underline-offset-2;
+  }
+
+  /* Input styles */
+  .input {
+    @apply w-full px-4 py-3 bg-terminal-black-lighter border border-text-muted/30 rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-terminal-green transition-colors duration-200;
+  }
+
+  .textarea {
+    @apply w-full px-4 py-3 bg-terminal-black-lighter border border-text-muted/30 rounded-lg text-text-primary placeholder-text-muted focus:outline-none focus:border-terminal-green transition-colors duration-200 resize-none min-h-32;
+  }
+
+  /* Badge styles */
+  .badge {
+    @apply inline-flex items-center gap-1.5 px-3 py-1 text-sm font-medium bg-terminal-black-lighter border border-terminal-green/30 text-terminal-green rounded-full;
+  }
+
+  /* Animation delay utilities */
+  .delay-100 {
+    animation-delay: 100ms;
+  }
+
+  .delay-200 {
+    animation-delay: 200ms;
+  }
+
+  .delay-300 {
+    animation-delay: 300ms;
+  }
+
+  .delay-400 {
+    animation-delay: 400ms;
+  }
+
+  .delay-500 {
+    animation-delay: 500ms;
+  }
+
+  .delay-600 {
+    animation-delay: 600ms;
+  }
+
+  /* Markdown prose styling */
+  .prose {
+    @apply text-text-primary leading-relaxed;
+  }
+
+  .prose h2 {
+    @apply text-3xl font-bold text-terminal-green mt-10 mb-6 border-b border-terminal-green/30 pb-3;
+  }
+
+  .prose h3 {
+    @apply text-2xl font-semibold text-terminal-green mt-8 mb-4;
+  }
+
+  .prose h4 {
+    @apply text-xl font-semibold text-text-primary mt-6 mb-3;
+  }
+
+  .prose p {
+    @apply mb-6 text-text-secondary;
+  }
+
+  .prose ul, .prose ol {
+    @apply mb-6 ml-6 text-text-secondary;
+  }
+
+  .prose ul {
+    @apply list-disc;
+  }
+
+  .prose ol {
+    @apply list-decimal;
+  }
+
+  .prose li {
+    @apply mb-2;
+  }
+
+  .prose strong {
+    @apply font-bold text-text-primary;
+  }
+
+  .prose em {
+    @apply italic;
+  }
+
+  .prose code {
+    @apply bg-terminal-black-lighter text-terminal-green px-2 py-1 rounded font-mono text-sm;
+  }
+
+  .prose pre {
+    @apply bg-terminal-black-lighter p-6 rounded-lg overflow-x-auto border border-terminal-green/30 mb-6;
+  }
+
+  .prose pre code {
+    @apply bg-transparent p-0 rounded-none text-sm;
+  }
+
+  .prose a {
+    @apply text-terminal-green hover:text-terminal-green-dark underline underline-offset-2 transition-colors duration-200;
+  }
+
+  .prose blockquote {
+    @apply border-l-4 border-terminal-green pl-6 py-2 my-6 italic text-text-muted bg-terminal-black-lighter rounded-r;
+  }
+
+  .prose hr {
+    @apply border-terminal-green/30 my-8;
+  }
+
+  .prose table {
+    @apply w-full border-collapse mb-6;
+  }
+
+  .prose th {
+    @apply bg-terminal-black-lighter text-terminal-green font-semibold px-4 py-2 border border-terminal-green/30;
+  }
+
+  .prose td {
+    @apply px-4 py-2 border border-text-muted/30;
+  }
+
+  .prose img {
+    @apply rounded-lg my-6 border border-terminal-green/30;
+  }
+}
