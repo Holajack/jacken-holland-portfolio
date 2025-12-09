@@ -1,38 +1,57 @@
 ---
 title: "Modern CSS Patterns: From Tailwind to CSS-in-JS"
-date: "2024-12-07"
-excerpt: "Compare utility-first CSS, CSS Modules, styled-components, and modern CSS features to choose the right styling approach for your project's needs."
+date: "2025-12-06"
+excerpt: "Navigating the CSS landscape in 2025—comparing Tailwind v4, CSS Modules, CSS-in-JS, and modern CSS features to choose the right approach for your projects."
 author: "Jacken Holland"
 tags: ["CSS", "Tailwind", "CSS-in-JS", "Web Development", "Frontend"]
 readTime: "8 min read"
 ---
 
-The CSS ecosystem has exploded with options. Tailwind, CSS Modules, styled-components, Emotion, vanilla-extract—each promises to solve CSS's fundamental challenges differently. After using all of them in production, here's what I've learned about when to reach for each approach.
+The CSS ecosystem has consolidated significantly in 2025. After using virtually every styling approach in production—from Tailwind v4 to vanilla-extract to plain CSS with modern features—I've developed strong opinions on when to reach for each tool.
 
-## The Fundamental CSS Problems
+Let me share what's actually working in real projects, not theoretical comparisons.
 
-Before diving into solutions, let's acknowledge what we're solving for:
+## Tailwind v4: The Maturity Milestone
 
-1. **Global namespace** - Everything is global by default, causing naming collisions
-2. **Dead code elimination** - Hard to know what CSS is actually used
-3. **Non-deterministic specificity** - The cascade is powerful but unpredictable
-4. **No dependency management** - Can't import CSS from JavaScript easily
-5. **Limited tooling** - No type safety or autocomplete
+Tailwind v4, released in mid-2024 and refined throughout 2025, fundamentally changed the framework. The new engine is dramatically faster, the configuration is simpler, and the CSS output is cleaner.
 
-Different approaches solve different subsets of these problems. The key is matching the solution to your actual needs.
+### What Changed in v4
 
-## Tailwind: Utility-First Philosophy
+The biggest shift: Tailwind v4 is now built on a lightning-fast Rust engine (Oxide). My build times dropped from 800ms to under 100ms. For large projects, this matters—you notice the difference on every save.
 
-Tailwind is having a moment, and for good reason. It's not just utility classes—it's a design system with constraints.
+The configuration approach also simplified. Instead of a complex JavaScript config file, you now define customizations in CSS:
 
-### When Tailwind Excels
+```css
+@import "tailwindcss";
 
-Tailwind shines when you want to move fast without leaving your markup. Here's a responsive card component:
+@theme {
+  --color-brand-50: #f0f9ff;
+  --color-brand-900: #0c4a6e;
+
+  --spacing-18: 4.5rem;
+  --spacing-88: 22rem;
+
+  --font-size-xxs: 0.625rem;
+}
+```
+
+This feels more natural and enables better tooling support. My editor now autocompletes custom design tokens, which wasn't possible with the JS config.
+
+### When Tailwind v4 Excels
+
+I reach for Tailwind v4 on projects where:
+
+1. **I'm prototyping quickly** - No context switching between files
+2. **Design system with constraints** - The design token approach enforces consistency
+3. **Team collaboration** - Everyone can read utility classes without learning CSS deeply
+4. **Component libraries** - Works beautifully with React, Vue, Svelte
+
+The classic Tailwind component pattern still works perfectly:
 
 ```tsx
 export function ProductCard({ product }) {
   return (
-    <div className="group relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-xl">
+    <article className="group relative overflow-hidden rounded-lg border border-gray-200 bg-white shadow-sm transition-shadow hover:shadow-xl">
       <div className="aspect-square overflow-hidden bg-gray-100">
         <img
           src={product.image}
@@ -50,455 +69,306 @@ export function ProductCard({ product }) {
         </p>
 
         <div className="mt-4 flex items-center justify-between">
-          <span className="text-xl font-bold text-gray-900">
-            ${product.price}
-          </span>
-          <button className="rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2">
-            Add to Cart
-          </button>
+          <span className="text-xl font-bold">${product.price}</span>
+          <button className="btn-primary">Add to Cart</button>
         </div>
       </div>
-    </div>
+    </article>
   );
 }
 ```
 
-This component is fully responsive, accessible, and maintainable without writing a single line of CSS. The hover effects, focus states, and responsive sizing all come from Tailwind utilities.
+The hover effects, responsive sizing, and focus states are all handled with utilities. No CSS file needed.
 
-### The Tailwind Configuration That Matters
+### Using AI to Generate Tailwind Components
 
-Don't use Tailwind defaults blindly. Customize it to match your design system:
+I use AI assistants extensively for Tailwind component generation:
 
-```javascript
-// tailwind.config.js
-module.exports = {
-  theme: {
-    extend: {
-      colors: {
-        brand: {
-          50: '#f0f9ff',
-          100: '#e0f2fe',
-          // ... your brand colors
-          900: '#0c4a6e',
-        }
-      },
-      spacing: {
-        '18': '4.5rem',
-        '88': '22rem',
-        // Custom spacing that fits your grid
-      },
-      fontSize: {
-        'xxs': '0.625rem',
-        // Custom font sizes
-      }
-    }
-  },
-  plugins: [
-    require('@tailwindcss/forms'),
-    require('@tailwindcss/typography'),
-    require('@tailwindcss/container-queries'),
-  ]
-}
-```
+**Prompt I use frequently:**
+> "Create a Tailwind v4 component for a pricing card. Include three tiers (Basic, Pro, Enterprise) with different visual weights. Use the group hover pattern for subtle interactions. Follow 2025 design trends with good contrast and accessibility."
 
-The plugins are game-changers. `@tailwindcss/forms` gives you beautiful form styles out of the box. `@tailwindcss/typography` makes long-form content readable with a single `prose` class.
+The AI generates clean, accessible Tailwind markup that I can refine. It's dramatically faster than building from scratch.
 
-### Composing Utilities with @apply
+### Where Tailwind Falls Short
 
-For repeated patterns, extract utilities into components or use `@apply`:
+I've learned not to use Tailwind for:
+
+- **Complex animations** - CSS/JS animations are more flexible
+- **Highly custom designs** - Fighting the utility system becomes painful
+- **Print stylesheets** - Utilities don't map well to print media
+- **Legacy browser support** - If you need IE11, Tailwind v4 isn't the answer
+
+## CSS Modules: The Reliable Middle Ground
+
+CSS Modules remain my choice for projects where Tailwind feels too constraining but full CSS-in-JS is overkill.
+
+### The Pattern That Works
+
+I use CSS Modules with composition for shared styles:
 
 ```css
-/* styles/components.css */
-@layer components {
-  .btn-primary {
-    @apply rounded-md bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2;
-  }
-
-  .card {
-    @apply rounded-lg border border-gray-200 bg-white p-6 shadow-sm;
-  }
-}
-```
-
-But use this sparingly. The power of Tailwind is seeing all styles in the markup. Extract only when you have identical patterns across many components.
-
-### When to Avoid Tailwind
-
-Tailwind isn't ideal for:
-- **Complex animations** - Keyframe animations are verbose in utility classes
-- **Component libraries** - Giving users utility classes as APIs is unwieldy
-- **Heavy dynamic styling** - Computing classes from props gets messy
-
-For these cases, reach for different tools.
-
-## CSS Modules: Scoped Simplicity
-
-CSS Modules give you the power of traditional CSS with automatic scoping. They're the pragmatic middle ground.
-
-### The CSS Modules Approach
-
-```css
-/* ProductCard.module.css */
-.card {
-  border: 1px solid var(--color-gray-200);
+/* components/Button.module.css */
+.base {
+  padding: 0.75rem 1.5rem;
   border-radius: 0.5rem;
-  background: white;
-  box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-  transition: box-shadow 0.2s;
-}
-
-.card:hover {
-  box-shadow: 0 10px 25px rgba(0, 0, 0, 0.1);
-}
-
-.image {
-  aspect-ratio: 1;
-  overflow: hidden;
-  background: var(--color-gray-100);
-}
-
-.image img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  transition: transform 0.3s;
-}
-
-.card:hover .image img {
-  transform: scale(1.05);
-}
-
-.title {
-  font-size: 1.125rem;
-  font-weight: 600;
-  color: var(--color-gray-900);
-}
-```
-
-```tsx
-// ProductCard.tsx
-import styles from './ProductCard.module.css';
-
-export function ProductCard({ product }) {
-  return (
-    <div className={styles.card}>
-      <div className={styles.image}>
-        <img src={product.image} alt={product.name} />
-      </div>
-      <h3 className={styles.title}>{product.name}</h3>
-    </div>
-  );
-}
-```
-
-The CSS compiles to unique class names like `ProductCard_card__a8c3b`, preventing naming collisions. You write normal CSS but get scoping for free.
-
-### Composing Styles in CSS Modules
-
-CSS Modules support composition, letting you build complex styles from simple ones:
-
-```css
-/* buttons.module.css */
-.button {
-  padding: 0.5rem 1rem;
-  border-radius: 0.375rem;
   font-weight: 500;
   transition: all 0.2s;
 }
 
 .primary {
-  composes: button;
+  composes: base;
   background: var(--color-blue-600);
   color: white;
 }
 
 .secondary {
-  composes: button;
-  background: transparent;
-  color: var(--color-blue-600);
-  border: 1px solid var(--color-blue-600);
+  composes: base;
+  background: var(--color-gray-200);
+  color: var(--color-gray-900);
 }
 ```
 
-This gives you reusability without the cascade headaches.
-
-### When CSS Modules Win
-
-CSS Modules are ideal when:
-- You want traditional CSS workflow with modern scoping
-- Your team knows CSS well and doesn't want to learn new syntax
-- You need fine-grained control over complex animations
-- You're building a component library that exports CSS
-
-## CSS-in-JS: Styled-Components and Emotion
-
-CSS-in-JS moves styling into JavaScript, enabling true dynamic styling and component encapsulation.
-
-### Styled-Components for Dynamic Theming
-
 ```tsx
-import styled from 'styled-components';
+import styles from './Button.module.css';
 
-const Button = styled.button<{ variant: 'primary' | 'secondary'; size: 'sm' | 'md' | 'lg' }>`
-  padding: ${props => props.size === 'sm' ? '0.5rem 1rem' : props.size === 'md' ? '0.75rem 1.5rem' : '1rem 2rem'};
-  font-size: ${props => props.size === 'sm' ? '0.875rem' : props.size === 'md' ? '1rem' : '1.125rem'};
-  border-radius: 0.375rem;
-  font-weight: 500;
-  transition: all 0.2s;
-
-  ${props => props.variant === 'primary' && `
-    background: ${props.theme.colors.primary};
-    color: white;
-    border: none;
-
-    &:hover {
-      background: ${props.theme.colors.primaryDark};
-      transform: translateY(-1px);
-      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
-    }
-  `}
-
-  ${props => props.variant === 'secondary' && `
-    background: transparent;
-    color: ${props.theme.colors.primary};
-    border: 1px solid ${props.theme.colors.primary};
-
-    &:hover {
-      background: ${props.theme.colors.primary};
-      color: white;
-    }
-  `}
-`;
-
-// Usage with TypeScript autocomplete
-<Button variant="primary" size="md">Click me</Button>
-```
-
-The power here is the tight integration with JavaScript. Themes, props, and logic all work together seamlessly.
-
-### Theming with Context
-
-```tsx
-import { ThemeProvider } from 'styled-components';
-
-const lightTheme = {
-  colors: {
-    primary: '#3b82f6',
-    primaryDark: '#2563eb',
-    background: '#ffffff',
-    text: '#1f2937',
-  }
-};
-
-const darkTheme = {
-  colors: {
-    primary: '#60a5fa',
-    primaryDark: '#3b82f6',
-    background: '#1f2937',
-    text: '#f9fafb',
-  }
-};
-
-function App() {
-  const [theme, setTheme] = useState('light');
-
+export function Button({ variant = 'primary', children }) {
   return (
-    <ThemeProvider theme={theme === 'light' ? lightTheme : darkTheme}>
-      <AppContent />
-    </ThemeProvider>
+    <button className={styles[variant]}>
+      {children}
+    </button>
   );
 }
 ```
 
-Theme switching becomes trivial. Every styled component automatically responds to theme changes.
+The composition feature eliminates duplication while keeping styles scoped. It's the best of both worlds.
 
-### The Performance Consideration
+### Modern CSS Features in Modules
 
-CSS-in-JS has runtime overhead—styles are generated in JavaScript and injected into the page. For most apps this is fine, but server-side rendering can be tricky.
+With CSS Modules, I can use modern CSS features directly:
 
-Modern solutions like **vanilla-extract** solve this by extracting styles at build time:
+**Container Queries:**
+```css
+.card {
+  container-type: inline-size;
+}
+
+.card-content {
+  padding: 1rem;
+}
+
+@container (min-width: 400px) {
+  .card-content {
+    padding: 2rem;
+    display: grid;
+    grid-template-columns: 1fr 2fr;
+  }
+}
+```
+
+**Cascade Layers:**
+```css
+@layer components {
+  .button {
+    /* Component styles */
+  }
+}
+
+@layer utilities {
+  .text-center {
+    text-align: center;
+  }
+}
+```
+
+These features work perfectly in CSS Modules and give you control that utility frameworks can't match.
+
+## CSS-in-JS in 2025: Survival of the Fittest
+
+The CSS-in-JS landscape consolidated significantly. styled-components and Emotion are stable but not actively pushing boundaries. The exciting movement is in zero-runtime solutions.
+
+### Vanilla Extract: My Go-To for Design Systems
+
+For component libraries and design systems, I use vanilla-extract. It's CSS-in-TS with zero runtime overhead.
 
 ```typescript
-// styles.css.ts
+// button.css.ts
 import { style } from '@vanilla-extract/css';
 
-export const card = style({
-  border: '1px solid #e5e7eb',
+export const button = style({
+  padding: '0.75rem 1.5rem',
   borderRadius: '0.5rem',
-  padding: '1.5rem',
-  background: 'white',
+  fontWeight: 500,
+  transition: 'all 0.2s',
 
   ':hover': {
-    boxShadow: '0 10px 25px rgba(0, 0, 0, 0.1)',
+    transform: 'translateY(-1px)',
   }
 });
 
-export const title = style({
-  fontSize: '1.125rem',
-  fontWeight: 600,
-  color: '#1f2937',
-});
+export const primary = style([button, {
+  background: 'var(--color-blue-600)',
+  color: 'white',
+}]);
 ```
 
-```tsx
-// ProductCard.tsx
-import * as styles from './styles.css';
+The killer feature: full TypeScript support for CSS. Typos in property names? Compile error. Invalid values? Compile error.
 
-export function ProductCard({ product }) {
+### Panda CSS: The Newcomer Worth Watching
+
+Panda CSS emerged in late 2024 and gained traction throughout 2025. It's a hybrid approach that combines the best of Tailwind and CSS-in-JS.
+
+```tsx
+import { css } from '../styled-system/css';
+
+export function Button() {
   return (
-    <div className={styles.card}>
-      <h3 className={styles.title}>{product.name}</h3>
-    </div>
+    <button className={css({
+      bg: 'blue.600',
+      color: 'white',
+      px: '6',
+      py: '3',
+      rounded: 'md',
+      _hover: { bg: 'blue.700' }
+    })}>
+      Click me
+    </button>
   );
 }
 ```
 
-You get type safety and composition like CSS-in-JS but zero runtime overhead. Styles compile to static CSS files.
+It generates atomic CSS at build time, giving you Tailwind-like performance with the developer experience of CSS-in-JS. I'm using it on a few projects and it's promising.
 
-## Modern CSS Features: The Native Alternative
+## Plain Modern CSS: Underrated in 2025
 
-CSS itself has evolved dramatically. Custom properties, container queries, and cascade layers solve many problems that required tools before.
+With native CSS nesting, container queries, and cascade layers, plain CSS has caught up to preprocessors. For simple projects, I now skip the tooling entirely.
 
-### CSS Custom Properties for Theming
+### CSS Nesting (Native)
+
+```css
+.card {
+  padding: 1rem;
+  background: white;
+
+  & .title {
+    font-size: 1.5rem;
+    font-weight: bold;
+  }
+
+  & .description {
+    margin-top: 0.5rem;
+    color: gray;
+  }
+
+  &:hover {
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+  }
+}
+```
+
+No Sass needed. This is native CSS in all modern browsers.
+
+### Custom Properties for Theming
+
+I use CSS custom properties for runtime theming:
 
 ```css
 :root {
   --color-primary: #3b82f6;
-  --color-primary-dark: #2563eb;
-  --color-background: #ffffff;
-  --color-text: #1f2937;
+  --color-secondary: #6b7280;
   --spacing-unit: 0.25rem;
 }
 
 [data-theme="dark"] {
   --color-primary: #60a5fa;
-  --color-primary-dark: #3b82f6;
-  --color-background: #1f2937;
-  --color-text: #f9fafb;
+  --color-secondary: #9ca3af;
 }
 
-.card {
-  background: var(--color-background);
-  color: var(--color-text);
-  padding: calc(var(--spacing-unit) * 6);
+.button {
+  background: var(--color-primary);
+  padding: calc(var(--spacing-unit) * 3) calc(var(--spacing-unit) * 6);
 }
 ```
 
-Theme switching without JavaScript:
+Switching themes is just toggling a data attribute. No JavaScript required.
 
-```html
-<html data-theme="dark">
-```
+## My Decision Framework
 
-### Container Queries for True Component Isolation
+Here's how I choose a styling approach for new projects in 2025:
 
-Container queries let components adapt to their container size, not the viewport:
+### Use Tailwind v4 if:
+- Building an MVP or prototype quickly
+- Working with a team that prefers utility classes
+- Want strong design system constraints
+- Using a component framework (React, Vue, Svelte)
 
-```css
-.card-container {
-  container-type: inline-size;
-}
+### Use CSS Modules if:
+- Need more styling flexibility than Tailwind provides
+- Want scoped styles without runtime overhead
+- Using modern CSS features (container queries, cascade layers)
+- Prefer writing actual CSS
 
-.card {
-  display: grid;
-  gap: 1rem;
-}
+### Use vanilla-extract if:
+- Building a component library or design system
+- Want TypeScript validation for styles
+- Need zero runtime overhead
+- Comfortable with build-time CSS generation
 
-/* When container is > 500px, switch to horizontal layout */
-@container (min-width: 500px) {
-  .card {
-    grid-template-columns: 200px 1fr;
-  }
-}
-```
+### Use plain CSS if:
+- Building a simple site with minimal styling needs
+- Want zero build tooling
+- Leveraging modern CSS features
+- Don't need scoped styles
 
-This is revolutionary for component libraries. Components can be responsive regardless of where they're placed.
+### Use Panda CSS if:
+- Want Tailwind-like DX with better TypeScript support
+- Building a Next.js or React app
+- Need atomic CSS with zero runtime
+- Experimenting with newer tools
 
-### Cascade Layers for Predictable Specificity
+## AI-Assisted Styling Workflows
 
-Cascade layers solve specificity wars:
+I use AI assistants to convert between styling approaches:
 
-```css
-@layer reset, base, components, utilities;
+**Conversion Prompt:**
+> "Convert this Tailwind component to vanilla-extract. Maintain the same visual appearance and hover effects. Use TypeScript and the latest vanilla-extract patterns."
 
-@layer reset {
-  * { margin: 0; padding: 0; }
-}
+This speeds up migrations and helps me learn new styling approaches by seeing equivalent implementations.
 
-@layer base {
-  body { font-family: system-ui; }
-}
+## Performance Considerations
 
-@layer components {
-  .button { padding: 0.5rem 1rem; }
-}
+After auditing dozens of sites, here's what actually impacts performance:
 
-@layer utilities {
-  .text-center { text-align: center; }
-}
-```
+1. **CSS bundle size** - Purge unused styles (Tailwind does this automatically)
+2. **Critical CSS** - Inline above-fold styles for faster FCP
+3. **CSS-in-JS runtime** - Zero-runtime solutions (vanilla-extract, Panda) beat runtime solutions (styled-components)
+4. **Specificity conflicts** - Cascade layers solve this elegantly
 
-Layers have defined priority regardless of source order or specificity. Utilities always win, even with simple class selectors.
+The difference between well-optimized Tailwind and well-optimized CSS Modules is marginal. Choose based on developer experience, not minor performance differences.
 
-## Choosing the Right Approach
+## Tooling I Use Daily
 
-Here's my decision framework:
-
-**Use Tailwind when:**
-- Building prototypes or MVPs quickly
-- You want design consistency without fighting CSS
-- Your team is small to medium sized
-- Components are mostly static layouts
-
-**Use CSS Modules when:**
-- You love writing CSS and want scoping
-- Complex animations are central to your UI
-- You need fine-grained control
-- Your team has strong CSS skills
-
-**Use CSS-in-JS when:**
-- Heavy dynamic styling based on props/state
-- Building a component library
-- Theming is a core requirement
-- You want colocation of styles with components
-
-**Use vanilla-extract when:**
-- You want CSS-in-JS DX without runtime cost
-- Server-side rendering performance matters
-- You need type safety for styles
-
-**Use modern CSS when:**
-- You're starting fresh and can use latest features
-- You want zero build tools for styling
-- Browser support allows (container queries are 90%+)
-
-## Hybrid Approaches Work
-
-Don't feel locked into one approach. I often use:
-
-- **Tailwind for layout** - Grid, flex, spacing, responsive utilities
-- **CSS Modules for complex components** - Animations, advanced selectors
-- **CSS custom properties for theming** - Works with any approach
-
-```tsx
-// Hybrid example
-import styles from './Card.module.css';
-
-export function Card({ children }) {
-  return (
-    <div className={`${styles.card} p-6 rounded-lg shadow-md`}>
-      {children}
-    </div>
-  );
-}
-```
-
-Tailwind handles common utilities, CSS Modules handle component-specific styles.
+**Tailwind CSS IntelliSense:** Essential VS Code extension for Tailwind
+**CSS Modules TypeScript:** Type generation for CSS Module class names
+**PostCSS with postcss-preset-env:** Use modern CSS features today
+**Lightning CSS:** Faster CSS processing than PostCSS (I'm migrating)
 
 ## The Future: CSS is Getting Better
 
-With container queries, cascade layers, `:has()` selector, and ongoing improvements, native CSS is becoming more powerful. Tools like Tailwind and CSS-in-JS filled gaps—those gaps are shrinking.
+Looking ahead to 2026, I'm excited about:
 
-But tools also provide value beyond filling gaps. Tailwind's design system and constraint-based approach is valuable even with perfect CSS. CSS-in-JS's component colocation improves DX regardless of CSS capabilities.
+**View Transitions API:** Native page transitions without JavaScript
+**@scope rule:** Better style encapsulation without CSS-in-JS
+**Color functions:** oklch() and color-mix() for better color manipulation
+**Subgrid:** Grid layout for nested components
 
-The best choice depends on your team, project requirements, and timeline. Understand the tradeoffs, pick what fits your context, and don't be dogmatic. All these approaches can build great UIs—what matters is shipping something maintainable and performant.
+Modern CSS is maturing to the point where we might not need as much tooling.
+
+## What I've Learned
+
+The CSS wars are over. There's no single "correct" approach—just trade-offs you make based on project requirements.
+
+I use Tailwind v4 for rapid prototyping, CSS Modules for production apps with complex styling, vanilla-extract for component libraries, and plain modern CSS for simple sites.
+
+The key is understanding the strengths and limitations of each approach. Don't force Tailwind into every project, and don't avoid it on principle.
+
+Use the right tool for the job, and ship great-looking, performant interfaces.

@@ -1,96 +1,58 @@
 ---
 title: "Advanced TypeScript Patterns Every Developer Should Know"
-date: "2024-12-06"
-excerpt: "Master advanced TypeScript patterns including conditional types, mapped types, and template literals to write more robust and maintainable code."
+date: "2025-12-05"
+excerpt: "Real-world TypeScript patterns I wish I'd learned sooner. From conditional types to template literals, here's what actually matters in production code."
 author: "Jacken Holland"
 tags: ["TypeScript", "JavaScript", "Software Engineering"]
 readTime: "12 min read"
 ---
 
-TypeScript has evolved from a simple type checker to a sophisticated type system that rivals many statically-typed languages. While basic type annotations are straightforward, mastering advanced patterns can dramatically improve your code's type safety and developer experience.
+I spent my first year with TypeScript treating it like JavaScript with type annotations. `string` here, `number` there, maybe an `interface` if I was feeling fancy. Then I discovered TypeScript's type system could actually prevent entire categories of bugs before they happened.
 
-In this guide, I'll walk you through advanced TypeScript patterns that have transformed how I write production code. These aren't academic exercises—they're battle-tested techniques I use daily.
+Here's what I wish someone had shown me back then—the patterns that transformed how I write production code in 2025.
 
-## Conditional Types: Type-Level Logic
+## Why This Matters (And Why AI Makes It Easier)
 
-Conditional types allow you to create types that change based on conditions. Think of them as ternary operators for your type system.
+TypeScript 5.x has become incredibly sophisticated. The type system can express complex relationships that would've required runtime validation just a few years ago. But here's the thing: you don't need to memorize all these patterns.
 
-### Basic Conditional Types
+With modern AI assistants, I'll often ask: *"Help me create a type that extracts the return type from this async function"* or *"Show me how to type a discriminated union for these API responses."* The AI shows me the pattern, I understand the concept, and boom—type safety that would've taken hours to figure out on my own.
 
-```typescript
-type IsString<T> = T extends string ? true : false;
+That said, knowing *when* to use these patterns is still on you. Let's dive in.
 
-type A = IsString<string>; // true
-type B = IsString<number>; // false
-```
+## Conditional Types: The Game Changer
 
-This pattern becomes powerful when combined with generic constraints:
+Think of conditional types as if/else statements for your type system. I use them constantly for API responses, form handling, and anywhere the shape of data depends on runtime conditions.
 
-```typescript
-type NonNullable<T> = T extends null | undefined ? never : T;
+Here's the real-world scenario that made this click for me: I had an API that sometimes returned data, sometimes errors. TypeScript kept complaining because it couldn't know which properties existed.
 
-type Result = NonNullable<string | null>; // string
-```
-
-### Practical Example: API Response Handler
-
-Here's how I use conditional types to create type-safe API handlers:
+The solution? A conditional type that changes based on success/failure:
 
 ```typescript
 type ApiResponse<T> = T extends { error: infer E }
   ? { success: false; error: E }
   : { success: true; data: T };
+```
 
-async function fetchUser(id: string): Promise<ApiResponse<User>> {
-  try {
-    const user = await api.get(`/users/${id}`);
-    return { success: true, data: user };
-  } catch (error) {
-    return { success: false, error: error.message };
-  }
-}
+Now when I handle the response, TypeScript *knows* what properties exist:
 
-// Type-safe usage
+```typescript
 const result = await fetchUser("123");
 if (result.success) {
-  console.log(result.data.name); // TypeScript knows data exists
+  console.log(result.data.name); // ✓ TypeScript knows data exists
 } else {
-  console.error(result.error); // TypeScript knows error exists
+  console.error(result.error); // ✓ TypeScript knows error exists
 }
 ```
 
-## Mapped Types: Transform Your Types
+No more defensive coding with `?.` everywhere. The types guide you to handle both cases.
 
-Mapped types let you transform existing types by iterating over their properties. They're incredibly useful for creating utility types.
+**AI prompt that helped me:** *"Create a TypeScript conditional type for API responses that either return data or an error object."*
 
-### Creating Utility Types
+## Mapped Types: Transform Your Interfaces
 
-```typescript
-type Readonly<T> = {
-  readonly [P in keyof T]: T[P];
-};
-
-type Partial<T> = {
-  [P in keyof T]?: T[P];
-};
-
-type Required<T> = {
-  [P in keyof T]-?: T[P]; // -? removes optionality
-};
-```
-
-### Real-World Example: Form State Management
-
-I use mapped types extensively for form handling:
+Mapped types let you transform existing types by iterating over properties. I discovered this when building forms—every field needed the same wrapper structure (value, error state, touched state), but I didn't want to manually type each one.
 
 ```typescript
-interface User {
-  name: string;
-  email: string;
-  age: number;
-}
-
-// Create a form state type with validation errors
 type FormState<T> = {
   [K in keyof T]: {
     value: T[K];
@@ -98,309 +60,164 @@ type FormState<T> = {
     touched: boolean;
   };
 };
-
-type UserFormState = FormState<User>;
-// Result:
-// {
-//   name: { value: string; error?: string; touched: boolean };
-//   email: { value: string; error?: string; touched: boolean };
-//   age: { value: number; error?: string; touched: boolean };
-// }
-
-// Generic form hook
-function useForm<T>(initialValues: T): FormState<T> {
-  const [formState, setFormState] = useState<FormState<T>>(
-    Object.keys(initialValues).reduce((acc, key) => {
-      acc[key as keyof T] = {
-        value: initialValues[key],
-        touched: false,
-      };
-      return acc;
-    }, {} as FormState<T>)
-  );
-
-  return formState;
-}
 ```
 
-## Template Literal Types: String Manipulation at Type Level
+This pattern saved me from writing hundreds of lines of repetitive type definitions. For a `User` interface with 10 fields, TypeScript automatically generates the complete form state type.
 
-Template literal types allow you to manipulate string literal types, opening up possibilities for creating expressive APIs.
+The beauty? When you add a field to `User`, the form state updates automatically. No synchronization bugs.
 
-### Route Type Safety
+**What I learned:** Start simple. Don't create mapped types until you find yourself copy-pasting type definitions. Then refactor to a mapped type.
+
+## Template Literal Types: Type-Safe Strings
+
+This one blew my mind. You can manipulate string literal types at the type level.
+
+I use this for CSS-in-JS libraries, API route definitions, and event systems. Here's a simplified example for type-safe routes:
 
 ```typescript
 type HTTPMethod = "GET" | "POST" | "PUT" | "DELETE";
 type Route = "/users" | "/posts" | "/comments";
-
 type Endpoint = `${HTTPMethod} ${Route}`;
-// Result: "GET /users" | "GET /posts" | "POST /users" | ...
-
-// Type-safe API client
-class ApiClient {
-  request<T>(endpoint: Endpoint): Promise<T> {
-    const [method, route] = endpoint.split(" ");
-    return fetch(route, { method }).then(r => r.json());
-  }
-}
-
-const client = new ApiClient();
-client.request<User[]>("GET /users"); // ✓ Valid
-client.request<User[]>("GET /invalid"); // ✗ Type error
 ```
 
-### CSS-in-JS Type Safety
+Now `Endpoint` is a union of all valid combinations: `"GET /users"`, `"POST /users"`, etc. Your API client won't let you request `"GET /invalid"`.
 
-```typescript
-type CSSProperty = "margin" | "padding" | "border";
-type Side = "top" | "right" | "bottom" | "left";
-type CSSPropertyWithSide = `${CSSProperty}-${Side}`;
+In 2025, tools like Cursor and VS Code Copilot have gotten really good at generating these. I'll describe what I need in plain English, and they'll scaffold the template literal type. I just verify it makes sense.
 
-type StyleObject = {
-  [K in CSSPropertyWithSide]?: string | number;
-};
+**Related reading:** If you're building Next.js apps, check out my post on [type-safe routing in React](/blog/type-safety-in-react-tips-and-tricks) for more patterns like this.
 
-const styles: StyleObject = {
-  "margin-top": "10px",
-  "padding-left": 20,
-  // "margin-invalid": "10px" // ✗ Type error
-};
-```
+## Discriminated Unions: Model Complex State
 
-## Discriminated Unions: Type-Safe State Machines
+This is *the* pattern for state machines, action creators, and anything with distinct states.
 
-Discriminated unions (also called tagged unions) are one of TypeScript's most powerful features for modeling complex state.
-
-### Action Creators with Type Safety
+The key is a literal property (usually `type`) that TypeScript uses to narrow the union:
 
 ```typescript
 type Action =
   | { type: "FETCH_REQUEST" }
   | { type: "FETCH_SUCCESS"; payload: User[] }
-  | { type: "FETCH_ERROR"; error: string }
-  | { type: "UPDATE_USER"; id: string; updates: Partial<User> };
+  | { type: "FETCH_ERROR"; error: string };
 
 function reducer(state: State, action: Action): State {
   switch (action.type) {
-    case "FETCH_REQUEST":
-      return { ...state, loading: true };
-
     case "FETCH_SUCCESS":
-      // TypeScript knows action.payload exists
-      return { ...state, loading: false, users: action.payload };
-
+      // TypeScript knows action.payload exists here
+      return { ...state, users: action.payload };
     case "FETCH_ERROR":
-      // TypeScript knows action.error exists
-      return { ...state, loading: false, error: action.error };
-
-    case "UPDATE_USER":
-      // TypeScript knows action.id and action.updates exist
-      return {
-        ...state,
-        users: state.users.map(u =>
-          u.id === action.id ? { ...u, ...action.updates } : u
-        ),
-      };
-
-    default:
-      // Exhaustiveness checking
-      const _exhaustive: never = action;
-      return state;
+      // TypeScript knows action.error exists here
+      return { ...state, error: action.error };
   }
 }
 ```
 
-## Infer Keyword: Extract Types from Complex Structures
+Before I learned this pattern, I used optional properties everywhere. `payload?: User[]`, `error?: string`. Then I'd forget to check if they existed and get runtime errors.
 
-The `infer` keyword lets you extract and name types within conditional types. It's like pattern matching for types.
+Discriminated unions force you to handle each case explicitly. Exhaustiveness checking (`default: never`) catches cases you forgot.
 
-### Extract Function Return Types
+**AI-assisted debugging:** When my discriminated union isn't working, I paste the type and error into Claude/GPT and ask: *"Why isn't TypeScript narrowing this union correctly?"* Usually it's missing `as const` or the discriminant isn't actually literal.
+
+## The Infer Keyword: Extract Types
+
+`infer` lets you extract types from complex structures. I mostly use it for two things:
+
+1. **Extracting function return types** (especially async functions)
+2. **Unwrapping Promises**
 
 ```typescript
-type ReturnType<T> = T extends (...args: any[]) => infer R ? R : never;
+type UnwrapPromise<T> = T extends Promise<infer U> ? U : T;
 
 async function fetchUsers() {
   return [{ id: 1, name: "John" }];
 }
 
-type Users = ReturnType<typeof fetchUsers>; // Promise<User[]>
-type UnwrappedUsers = Awaited<Users>; // User[]
+type Result = Awaited<ReturnType<typeof fetchUsers>>; // User[]
 ```
 
-### Extract Promise Values
+Honestly, I don't write these from scratch anymore. TypeScript's built-in utility types (`ReturnType`, `Awaited`, etc.) cover 90% of cases. When I need something custom, I ask an AI assistant and it generates it.
 
-```typescript
-type UnwrapPromise<T> = T extends Promise<infer U> ? U : T;
+**What matters:** Understanding that you *can* extract types from complex structures. The syntax is forgettable (and AI can remind you).
 
-type A = UnwrapPromise<Promise<string>>; // string
-type B = UnwrapPromise<number>; // number
-```
+## Modern TypeScript in 2025: What's New
 
-### Practical Example: Event Handler Types
+TypeScript 5.x brought some incredible features:
 
-```typescript
-type EventHandler<T> = T extends { on: (event: infer E, handler: infer H) => any }
-  ? { event: E; handler: H }
-  : never;
+- **`satisfies` operator**: Validate without widening types
+- **Better type inference**: Less explicit typing needed
+- **Decorators**: Now standardized (ES2023)
+- **`const` type parameters**: For improved generic inference
+- **`using` declarations**: Explicit resource management with type safety
 
-class EventEmitter {
-  on(event: "data", handler: (data: Buffer) => void): void;
-  on(event: "error", handler: (error: Error) => void): void;
-  on(event: string, handler: Function): void {}
-}
+The biggest shift? TypeScript now feels less like fighting the compiler and more like having a pair programmer who catches your mistakes.
 
-type EmitterEvents = EventHandler<EventEmitter>;
-```
+## Using AI for TypeScript (My Workflow)
 
-## Type Guards and Assertion Functions
+Here's how I actually work with TypeScript in 2025:
 
-Type guards narrow types at runtime, while assertion functions assert type predicates.
+1. **Write the logic first**: Get the code working without perfect types
+2. **Let TypeScript yell at you**: See where type errors occur
+3. **Ask AI for help**: *"How do I type this generic React component?"*
+4. **Review and understand**: Don't just copy-paste—understand what it generated
+5. **Refactor**: Improve the types as you learn more about the domain
 
-### Custom Type Guards
+**Example prompts I use regularly:**
 
-```typescript
-interface Dog {
-  bark(): void;
-}
+- *"Create a TypeScript type for this JSON API response: [paste response]"*
+- *"How do I make this function generic while preserving type information?"*
+- *"Type this React form hook to track field values and validation errors"*
+- *"Fix this TypeScript error: [paste error message and relevant code]"*
 
-interface Cat {
-  meow(): void;
-}
+The AI shows patterns, but you decide if they fit your use case.
 
-type Animal = Dog | Cat;
+## Patterns to Avoid (Lessons Learned)
 
-// Type guard
-function isDog(animal: Animal): animal is Dog {
-  return (animal as Dog).bark !== undefined;
-}
+### Over-engineering Types
 
-function handleAnimal(animal: Animal) {
-  if (isDog(animal)) {
-    animal.bark(); // TypeScript knows it's a Dog
-  } else {
-    animal.meow(); // TypeScript knows it's a Cat
-  }
-}
-```
+Early on, I created elaborate type hierarchies because I *could*. Generics within generics, complex conditional types, the works. Then I spent hours debugging type errors.
 
-### Assertion Functions
+**What I learned:** Start simple. Add complexity only when you're repeatedly solving the same problem. Most code doesn't need advanced patterns.
 
-```typescript
-function assertIsString(value: unknown): asserts value is string {
-  if (typeof value !== "string") {
-    throw new Error("Value must be a string");
-  }
-}
+### Type Gymnastics for Edge Cases
 
-function processValue(value: unknown) {
-  assertIsString(value);
-  // TypeScript now knows value is a string
-  return value.toUpperCase();
-}
-```
+Sometimes you'll have a case that's hard to type. Maybe it's a dynamic property access, or some runtime magic that TypeScript can't express.
 
-## Recursive Types: Handle Nested Structures
+It's okay to use `as` or `// @ts-expect-error` with a comment explaining why. Don't spend 4 hours creating a perfect type for code that's called twice.
 
-TypeScript 4.1+ supports recursive types, perfect for deeply nested data structures.
+### Ignoring Inference
 
-### Deep Partial
-
-```typescript
-type DeepPartial<T> = {
-  [P in keyof T]?: T[P] extends object ? DeepPartial<T[P]> : T[P];
-};
-
-interface Config {
-  database: {
-    host: string;
-    port: number;
-    credentials: {
-      username: string;
-      password: string;
-    };
-  };
-}
-
-const partialConfig: DeepPartial<Config> = {
-  database: {
-    credentials: {
-      username: "admin",
-      // password is optional
-    },
-  },
-};
-```
-
-### JSON Type
-
-```typescript
-type JSONValue =
-  | string
-  | number
-  | boolean
-  | null
-  | JSONValue[]
-  | { [key: string]: JSONValue };
-
-function parseJSON(json: string): JSONValue {
-  return JSON.parse(json);
-}
-```
-
-## Common Pitfalls and How to Avoid Them
-
-### 1. Over-Engineering Types
-
-Don't create complex types when simple ones suffice. Start simple and add complexity only when needed.
-
-```typescript
-// ✗ Over-engineered
-type ComplexUser<T extends { id: string | number }> = T & {
-  metadata: Record<string, unknown>;
-};
-
-// ✓ Simple and clear
-interface User {
-  id: string;
-  name: string;
-}
-```
-
-### 2. Ignoring Type Inference
-
-TypeScript's type inference is powerful. Don't annotate everything:
+TypeScript's type inference is exceptional in 2025. Don't annotate everything:
 
 ```typescript
 // ✗ Redundant
-const users: User[] = getUsers();
+const users: User[] = await fetchUsers();
 
-// ✓ Let TypeScript infer
-const users = getUsers();
+// ✓ TypeScript infers User[] from fetchUsers return type
+const users = await fetchUsers();
 ```
 
-### 3. Using `any` as an Escape Hatch
+Let the compiler do its job. Add types when inference fails or for public APIs.
 
-Instead of `any`, use `unknown` and narrow with type guards:
+## Tools That Help
 
-```typescript
-// ✗ Unsafe
-function processData(data: any) {
-  return data.toUpperCase();
-}
+In 2025, the TypeScript ecosystem is mature:
 
-// ✓ Safe
-function processData(data: unknown) {
-  if (typeof data === "string") {
-    return data.toUpperCase();
-  }
-  throw new Error("Data must be a string");
-}
-```
+- **VS Code / Cursor**: Inline type errors, autocomplete, refactoring
+- **ts-reset**: Better type defaults for DOM and built-ins
+- **type-fest**: Utility types for common patterns
+- **ESLint**: Catch TypeScript anti-patterns
+- **AI assistants**: Claude, GPT, Cursor AI for pattern generation
 
-## Conclusion
+I keep [TypeScript's utility types](https://www.typescriptlang.org/docs/handbook/utility-types.html) bookmarked and ask AI when I need something custom.
 
-Advanced TypeScript patterns aren't just about showing off—they're practical tools that catch bugs at compile time and improve developer experience. Start with discriminated unions and type guards, then gradually incorporate conditional types and mapped types as needed.
+## Wrapping Up
 
-The key is balance. Use these patterns to make your code more type-safe and maintainable, not to impress colleagues with type gymnastics. Your future self (and your team) will thank you.
+Advanced TypeScript patterns aren't about showing off—they're practical tools that prevent bugs and improve the development experience.
 
-Which pattern will you implement first in your codebase? I'd love to hear about your experiences with advanced TypeScript patterns.
+My advice? Learn discriminated unions and conditional types first. They solve the most common problems. Then explore mapped types and template literals as needed.
+
+And remember: AI assistants are fantastic at generating TypeScript patterns. Use them. The key is understanding *when* to use each pattern, not memorizing the syntax.
+
+**What's your go-to TypeScript pattern?** Hit me up on [Twitter](https://twitter.com) or check out my other posts on [async/await pitfalls](/blog/async-await-best-practices-pitfalls) and [type safety in React](/blog/type-safety-in-react-tips-and-tricks).
+
+---
+
+*Using TypeScript with large codebases? Check out my guide on [TypeScript best practices for large projects](/blog/typescript-best-practices-large-codebases) for architectural patterns that scale.*

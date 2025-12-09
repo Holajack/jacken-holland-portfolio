@@ -1,529 +1,397 @@
 ---
-title: "What's Next for AI: Predictions for 2025"
-date: "2024-12-08"
-excerpt: "Evidence-based predictions for AI in 2025: from multimodal agents to specialized models, exploring what's technically feasible and commercially viable."
+title: "What's Next for AI: Predictions for 2026"
+date: "2025-12-09"
+excerpt: "Based on 2025's trajectory, here's what I expect for AI development in 2026—less hype, more production reality, and the infrastructure bets I'm making."
 author: "Jacken Holland"
-tags: ["AI", "Machine Learning", "Future Tech", "AI Agents", "Predictions"]
+tags: ["AI", "Machine Learning", "Future Tech", "AI Agents", "Predictions", "LLM best practices"]
 readTime: "9 min read"
 ---
 
-Predicting the future of AI is notoriously difficult—the field moves fast and surprises are frequent. But by analyzing current trajectories, research directions, and bottlenecks, we can make evidence-based predictions about what 2025 will likely bring.
+I'm writing this in December 2025, and I've learned to be suspicious of AI predictions. The field moves too fast, surprises are frequent, and most forecasts are either obviously wrong or trivially obvious in hindsight.
 
-These aren't wild speculations. They're extrapolations from observable trends, grounded in what's technically feasible and commercially viable.
+But after building production AI systems all year, I've developed opinions about where we're heading. Not wild speculation—extrapolations from trends I'm seeing daily. Here's what I'm betting on for 2026, and more importantly, how I'm building to prepare for it.
 
-## Prediction 1: The Rise of Specialized Models
+## Prediction 1: The Great Model Specialization
 
-### The Trend
+### What's Happening Now
 
-We're seeing a shift from "one model to rule them all" toward specialized models optimized for specific tasks. GPT-4 is incredible, but it's expensive and sometimes overkill.
+In 2025, we have a few flagship models that try to do everything: GPT-4o, Claude Opus 4.5, Gemini Pro. They're impressive generalists but expensive and sometimes overkill.
 
-### What This Means for 2025
+I'm already seeing the shift: Claude Haiku for speed, GPT-4o Mini for cost, specialized code models, multimodal specialists. The "one model for everything" approach is dying.
 
-**Expect a proliferation of task-specific models:**
+### What I Expect in 2026
 
-- **Code specialists:** Models trained exclusively on code, far exceeding general models on programming tasks
-- **Scientific reasoning models:** Optimized for mathematical proofs, research papers, and technical analysis
-- **Conversational models:** Lightweight, fast models for chatbots and customer service
-- **Multimodal specialists:** Models that excel at specific modalities (video understanding, audio generation, etc.)
+**A proliferation of task-specific models:**
 
-**Practical example of what this enables:**
+**Coding specialists** will outperform general models on programming tasks by a wider margin. I expect models trained exclusively on code with extended context windows (500K+ tokens) specifically for analyzing entire repositories.
 
-```python
-# Instead of using GPT-4 for everything...
-class AIModelRouter:
-    def __init__(self):
-        self.code_model = CodeLlama70B()        # Specialized for coding
-        self.chat_model = MistralChat()          # Fast conversational
-        self.reasoning_model = Claude3Opus()     # Deep reasoning
-        self.vision_model = GeminiProVision()    # Image understanding
+**Scientific reasoning models** optimized for mathematics, research papers, and technical analysis. Not just "better at math" but fundamentally different architectures designed for logical precision over natural language fluency.
 
-    def route_request(self, request_type: str, input_data: str):
-        """Route to the most appropriate specialized model"""
-        if request_type == "code_generation":
-            return self.code_model.generate(input_data)
-        elif request_type == "customer_support":
-            return self.chat_model.respond(input_data)
-        elif request_type == "complex_reasoning":
-            return self.reasoning_model.analyze(input_data)
-        elif request_type == "image_analysis":
-            return self.vision_model.describe(input_data)
-```
+**Conversational specialists** that are lightning-fast and cheap for customer support, chatbots, and simple Q&A. We're talking sub-500ms response times at $0.10/million tokens.
 
-**Why this matters:** Cost optimization. Using a specialized $0.25/million token model instead of a $15/million token general model can reduce costs by 98% while maintaining quality for specific tasks.
-
-### What Enables This
-
-- **Open-source model proliferation:** LLaMA 3, Mistral, and others enable fine-tuning for specific domains
-- **Inference optimization:** Quantization and distillation make specialized models deployable at scale
-- **Economic pressure:** Companies can't afford to use flagship models for every API call
-
-## Prediction 2: Agentic AI Goes Mainstream
-
-### The Current State
-
-Today's "AI agents" are mostly LLMs with tool-calling capabilities. They're impressive but limited: they struggle with multi-step planning, often hallucinate actions, and require extensive guardrails.
-
-### 2025 Vision: Production-Ready Agents
-
-**Expect agents that can:**
-
-- Maintain state across sessions reliably
-- Execute multi-step plans with error recovery
-- Learn from feedback and improve over time
-- Operate autonomously within defined boundaries
-
-**Concrete example of a 2025 agent:**
-
-```python
-class CustomerSupportAgent:
-    def __init__(self):
-        self.llm = Claude35Sonnet()
-        self.memory = VectorMemory()        # Persistent conversation memory
-        self.tools = {
-            'check_order_status': self.order_api,
-            'process_refund': self.refund_api,
-            'escalate_to_human': self.escalation_system,
-            'update_ticket': self.ticket_system
-        }
-        self.policy_constraints = load_policy_rules()
-
-    async def handle_ticket(self, ticket_id: str):
-        ticket = await self.get_ticket(ticket_id)
-        conversation_history = await self.memory.get_context(ticket.customer_id)
-
-        # Agent autonomously plans steps
-        plan = await self.llm.create_plan(
-            ticket=ticket,
-            history=conversation_history,
-            available_tools=self.tools.keys(),
-            constraints=self.policy_constraints
-        )
-
-        # Execute plan with validation and error recovery
-        for step in plan.steps:
-            try:
-                # Validate step against policy
-                if not self.validate_step(step):
-                    await self.tools['escalate_to_human'](ticket_id, reason="Policy violation")
-                    break
-
-                # Execute step
-                result = await self.execute_step(step)
-
-                # Learn from result
-                await self.memory.store_interaction(step, result)
-
-            except Exception as e:
-                # Agent decides whether to retry, skip, or escalate
-                recovery_action = await self.llm.handle_error(step, e)
-                await self.execute_recovery(recovery_action)
-
-        # Update ticket with resolution
-        await self.tools['update_ticket'](ticket_id, plan.resolution)
-```
-
-**Key capabilities:**
-
-1. **Persistent memory:** Remembers customer history across sessions
-2. **Multi-step planning:** Creates and executes complex plans
-3. **Policy adherence:** Operates within defined constraints
-4. **Error recovery:** Handles failures intelligently
-5. **Learning:** Improves from experience
-
-### What Makes This Possible
-
-- **Improved reasoning:** Models getting better at planning and decomposing tasks
-- **Reliable tool use:** Function calling becoming more accurate
-- **Better evaluation:** Frameworks for testing agent behavior systematically
-- **Economic incentive:** Agents can handle tier-1 support, saving significant costs
-
-### Remaining Challenges
-
-- **Hallucination in critical actions:** Agents might hallucinate database queries or API calls
-- **Security:** Agents with tool access are attack vectors
-- **Accountability:** When agents make mistakes, who's responsible?
-
-**Solution: Layered safeguards**
-
-```python
-class SafeAgent:
-    def execute_action(self, action: str, params: dict):
-        # Layer 1: Validate action is allowed
-        if not self.is_action_permitted(action):
-            raise SecurityError(f"Action {action} not permitted")
-
-        # Layer 2: Simulate action first
-        simulation = self.simulate(action, params)
-        if simulation.has_negative_impact():
-            self.request_human_approval(action, simulation)
-
-        # Layer 3: Execute with logging and rollback capability
-        with self.transaction_manager():
-            result = self.perform(action, params)
-            self.audit_log.record(action, params, result)
-            return result
-```
-
-## Prediction 3: Context Windows Hit 1M+ Tokens as Standard
-
-### The Trajectory
-
-- 2023: 32K tokens was impressive
-- 2024: 128K-200K became standard
-- 2025: 1M+ tokens will be common
+**Domain-specific fine-tunes** for legal, medical, financial, and other specialized fields. Not just "prompt engineering" but actual model variants trained on domain literature.
 
 ### Why This Matters
 
-**With 1M+ token context, you can:**
-
-- Analyze entire large codebases in one call
-- Process full-length books with all context
-- Maintain week-long conversation histories
-- Include comprehensive documentation in every query
-
-**Practical application:**
-
-```python
-class CodebaseAnalyzer:
-    def __init__(self):
-        self.llm = Claude4Opus()  # Hypothetical 2025 model
-        self.context_window = 1_000_000  # 1M tokens
+Cost optimization becomes critical at scale. I'm spending $15K/month on AI APIs right now. If I can route 80% of requests to specialized models at 1/10th the cost while maintaining quality, that's $10K/month saved.
 
-    async def analyze_full_codebase(self, repo_path: str):
-        # Load entire codebase (no chunking needed!)
-        codebase = self.load_all_files(repo_path)  # ~800K tokens
+**How I'm preparing:**
+- Building abstraction layers that make model swapping trivial
+- Implementing intelligent routing based on task classification
+- Measuring cost per request per feature to identify optimization opportunities
 
-        # Include full documentation
-        docs = self.load_documentation(repo_path)  # ~100K tokens
-
-        # Include git history for context
-        git_history = self.get_recent_commits(repo_path, limit=100)  # ~50K tokens
+## Prediction 2: Agentic AI Escapes the Demo
 
-        # Single comprehensive analysis
-        analysis = await self.llm.analyze(
-            code=codebase,
-            docs=docs,
-            history=git_history,
-            query="Identify architectural issues and suggest refactoring strategies"
-        )
+### What's Happening Now
 
-        return analysis  # Coherent analysis across entire project
-```
+"AI agents" in 2025 are mostly LLMs with function calling. They're impressive in controlled demos, brittle in production. I've built a few, and they work—barely—with extensive guardrails and fallbacks.
 
-**No more:**
-- Chunking strategies
-- Losing context between calls
-- Manual summarization
-- Context window management
+The limitation isn't capability, it's reliability. Agents hallucinate actions, get stuck in loops, and require expensive models (Claude Opus 4.5, GPT-4o) to work acceptably.
 
-### The Economics Challenge
+### What I Expect in 2026
 
-Longer context windows are computationally expensive. Attention mechanisms scale quadratically with sequence length.
+**Production-ready autonomous agents** that can:
 
-**Solution: Efficiency innovations**
+- Handle multi-step tasks reliably (5-10+ steps without hallucinating)
+- Maintain state across sessions and days
+- Learn from feedback and improve over time
+- Operate within defined guardrails without constant human oversight
+- Recover gracefully from errors and unexpected situations
 
-- **Sparse attention:** Only attend to relevant tokens
-- **Caching:** Reuse processed context across calls
-- **Hierarchical processing:** Different resolution for different context sections
+**Concrete prediction:** By Q3 2026, at least one major company will deploy autonomous agents handling tier-1 customer support with minimal human escalation. Success rate: 85%+.
 
-```python
-# 2025 API might look like:
-response = client.messages.create(
-    model="claude-4-opus",
-    max_tokens=4096,
-    messages=[{
-        "role": "user",
-        "content": massive_codebase,
-        "context_config": {
-            "caching": "aggressive",        # Cache processed context
-            "attention_mode": "sparse",     # Use sparse attention
-            "priority_sections": ["main.py", "api/"]  # Full attention here
-        }
-    }]
-)
-```
+**The enablers:**
 
-## Prediction 4: Multimodal Becomes the Default
+1. **Better reasoning models:** Improvements in chain-of-thought reasoning and planning
+2. **Reliable tool use:** Function calling that actually works consistently
+3. **Memory systems:** Persistent context that survives restarts
+4. **Evaluation frameworks:** Systematic ways to test agent behavior
+5. **Economic pressure:** Companies need to reduce support costs
 
-### Beyond Text
+### What Changes for Developers
 
-2024 saw multimodal models (GPT-4o, Gemini) emerge. By 2025, text-only models will feel limiting.
+Building agentic systems moves from research experiment to production skill. The patterns that work:
 
-**Standard capabilities in 2025:**
+**Constrained autonomy:** Agents operate freely within defined boundaries, escalate when they hit edges
+**Layered validation:** Multiple checks before executing actions with real-world consequences
+**Explicit goals and success criteria:** Agents need clear objectives, not vague instructions
+**Feedback loops:** Systems that learn from mistakes and adjust behavior
 
-- **Input:** Text, images, audio, video, code, structured data
-- **Output:** All of the above, seamlessly integrated
+**How I'm preparing:**
+- Building agent frameworks now, even though they're not quite ready
+- Developing evaluation systems for measuring agent reliability
+- Creating escalation pathways for when agents fail
+- Studying what makes good constraints vs brittle rules
 
-**Practical example: AI code review**
+## Prediction 3: Context Windows Hit Diminishing Returns
 
-```python
-class MultimodalCodeReviewer:
-    async def review_pull_request(self, pr_id: str):
-        pr = await github.get_pr(pr_id)
+### What's Happening Now
 
-        # Collect multimodal context
-        inputs = {
-            "code_diff": pr.diff,                          # Text
-            "ui_screenshots": pr.screenshots,              # Images
-            "demo_video": pr.demo_recording,               # Video
-            "performance_graphs": pr.benchmark_results,    # Images/Data
-            "pr_discussion": pr.comments                   # Text
-        }
+The race for longer context windows defined 2024-2025. We went from 4K → 128K → 200K → some models claim 1M+ tokens.
 
-        # Single multimodal analysis
-        review = await self.llm.analyze_multimodal(
-            inputs=inputs,
-            task="Comprehensive code review covering functionality, UX, and performance"
-        )
+But here's what I've noticed: I rarely use Claude's full 200K tokens. Not because I don't have the data, but because quality degrades at the edges, and processing takes longer.
 
-        # Model can reference "in the video at 0:34" and "in performance_graph.png"
-        # while discussing specific lines of code
+### What I Expect in 2026
 
-        return review
-```
+**Context windows plateau around 200K-500K tokens** for most models. The focus shifts from "how long?" to "how well?"
 
-**Why this is transformative:**
+**Quality maintenance across context:** Models that maintain sharp reasoning at 150K tokens will matter more than models that technically support 1M tokens but get vague after 80K.
 
-Instead of separate calls for image analysis, code review, and video understanding, one unified model handles everything with cross-modal reasoning.
+**Smarter context utilization:** Instead of dumping everything into context, we'll see better retrieval systems that surface only relevant information. RAG (Retrieval-Augmented Generation) becomes standard, not optional.
 
-### The Video Understanding Breakthrough
+**Caching and context reuse:** APIs will offer better ways to reuse context across requests, reducing costs and latency.
 
-Video is the final frontier. 2025 will see models that truly understand video—not just frame-by-frame image analysis.
+### Why This Matters for Real Work
 
-```python
-# Understanding temporal relationships and narrative
-video_analysis = await llm.analyze_video(
-    video_path="app_demo.mp4",
-    query="Identify UX issues in this app demo"
-)
+Longer context is useful, but it's not the bottleneck anymore. The bottlenecks are:
+- Cost (processing 200K tokens is expensive)
+- Latency (longer context = slower responses)
+- Quality degradation at context edges
 
-# Response considers:
-# - UI changes over time
-# - User interactions and flow
-# - Performance issues (lag, stuttering)
-# - Temporal context (what happened before/after)
-```
+**How I'm preparing:**
+- Building smarter retrieval systems instead of relying on brute-force context
+- Implementing context caching strategies
+- Measuring quality vs. context length to find sweet spots
+- Optimizing prompts to include only essential information
 
-## Prediction 5: On-Device Models Reach Parity for Many Tasks
+## Prediction 4: Multimodal Becomes Table Stakes
 
-### The Shift
+### What's Happening Now
 
-Cloud APIs won't go away, but on-device models will handle an increasing share of tasks.
+GPT-4o handles text + images well. Gemini does text + images + video. Claude added vision in late 2025. Each model has different strengths.
 
-**Drivers:**
+Multimodal is still a "feature" you opt into, not a default assumption.
 
-- **Privacy:** Sensitive data never leaves device
-- **Latency:** No network round-trip
-- **Cost:** No API fees
-- **Availability:** Works offline
+### What I Expect in 2026
 
-**What runs on-device in 2025:**
+**Every model will be multimodal by default.** The distinction between "text model" and "vision model" disappears. You send images, text, audio, video to the same API, and it handles whatever you throw at it.
 
-```python
-# On a modern smartphone or laptop
-from transformers import AutoModel
+**Better integration:** Instead of separate processing streams that merge awkwardly, truly native understanding across modalities. The model reasons about code and screenshots simultaneously, not sequentially.
 
-# Models compressed to run efficiently
-code_assistant = AutoModel.from_pretrained(
-    "codellama-13b-quantized",
-    device="mps",  # Apple Silicon
-    quantization="4bit"
-)
+**New use cases emerge:**
+- Code review from screenshots of UI bugs
+- Documentation from screen recordings
+- Accessibility testing from visual + code analysis
+- Design-to-code from mockups with higher accuracy
 
-# Runs locally, no API calls
-suggestion = code_assistant.generate(
-    prompt="def calculate_fibonacci(n):",
-    max_tokens=100
-)
+### What This Enables
 
-# Latency: ~200ms (vs 2-5 seconds for cloud API)
-# Cost: $0
-# Privacy: Complete
-```
+Building applications becomes more natural. Instead of forcing everything into text, you can communicate with models the way humans do: pointing at things, showing examples, combining different information types.
 
-### What Stays in the Cloud
+**How I'm preparing:**
+- Designing APIs that accept multiple input types
+- Building workflows that combine visual + textual information
+- Creating test suites that include images, not just text
 
-Complex reasoning, massive context windows, and cutting-edge capabilities will still require cloud models. But routine tasks migrate to devices.
+## Prediction 5: The Infrastructure Layer Matures
 
-**Hybrid architecture:**
+### What's Happening Now
 
-```python
-class HybridAIAssistant:
-    def __init__(self):
-        self.device_model = LocalModel("llama-3-8b-quantized")
-        self.cloud_model = CloudAPI("gpt-4-turbo")
+In 2025, we're mostly calling model APIs directly or using thin wrapper libraries. The infrastructure is primitive:
 
-    async def respond(self, query: str):
-        # Quick classification on-device
-        intent = self.device_model.classify(query)
+- Manual model routing
+- Basic caching
+- Simple retry logic
+- Minimal observability
 
-        if intent.complexity == "simple":
-            # Handle on-device
-            return self.device_model.generate(query)
-        else:
-            # Escalate to cloud for complex reasoning
-            return await self.cloud_model.complete(query)
-```
+Every team is rebuilding the same infrastructure.
 
-**Benefits:**
+### What I Expect in 2026
 
-- 80% of queries handled on-device (fast, private, free)
-- 20% escalated to cloud (high quality, expensive)
+**Mature infrastructure tools emerge:**
 
-## Prediction 6: AI-Assisted Development Becomes Standard Practice
+**Model gateways** that handle routing, fallbacks, caching, and cost optimization automatically. Think CDN-level sophistication for LLM APIs.
 
-### The Evolution
+**Observability platforms** specifically for LLM applications. Track not just latency and errors, but prompt performance, output quality, cost per feature, hallucination rates.
 
-- **2023:** Copilot suggests next line
-- **2024:** LLMs generate full functions
-- **2025:** AI assists entire development lifecycle
+**Prompt management systems** that version, test, and deploy prompts like code. A/B testing for prompts becomes standard.
 
-**What AI handles in 2025:**
+**Evaluation frameworks** that systematically measure model performance on your specific tasks, not generic benchmarks.
 
-```python
-class AIDevAssistant:
-    async def build_feature(self, spec: str):
-        # 1. Generate implementation plan
-        plan = await self.planner.create_plan(spec)
+**Fine-tuning platforms** that make specialized models accessible to teams without ML expertise.
 
-        # 2. Generate code
-        code = await self.coder.implement(plan)
+### Why This Matters
 
-        # 3. Generate tests
-        tests = await self.test_generator.create_tests(code)
+Right now, building production AI systems requires rebuilding infrastructure every team needs. In 2026, we'll have standardized tools. This is the rails moment for LLMs—infrastructure that lets developers focus on application logic instead of plumbing.
 
-        # 4. Run tests, fix issues
-        while not tests.pass():
-            failures = tests.get_failures()
-            fixes = await self.debugger.fix_issues(code, failures)
-            code = self.apply_fixes(code, fixes)
-            tests.run()
+**How I'm preparing:**
+- Evaluating early infrastructure tools (LangSmith, Helicone, etc.)
+- Building modular systems that can plug into better infrastructure later
+- Documenting what infrastructure I wish existed
 
-        # 5. Generate documentation
-        docs = await self.documenter.document(code)
+## Prediction 6: Costs Drop 5-10x
 
-        # 6. Create PR description
-        pr_description = await self.pr_writer.describe_changes(
-            spec=spec,
-            code=code,
-            tests=tests,
-            docs=docs
-        )
+### What's Happening Now
 
-        return FeatureImplementation(
-            code=code,
-            tests=tests,
-            docs=docs,
-            pr_description=pr_description
-        )
-```
+Model pricing has dropped dramatically from 2024 to 2025. GPT-4o is 10x cheaper than original GPT-4. Competition is fierce.
 
-**Human role shifts to:**
+But costs are still significant at scale. I'm spending $15K/month, and that's with optimization.
 
-- Writing specifications
-- Reviewing AI output
-- Making architectural decisions
-- Handling edge cases AI misses
+### What I Expect in 2026
 
-### The Productivity Impact
+**Continued price compression:**
 
-Conservative estimate: **2-3x productivity increase** for routine development tasks.
+- Flagship models: $2-5/million tokens (down from $10-15 in late 2025)
+- Fast models: $0.10-0.25/million tokens (down from $0.25-0.50)
+- Specialized models: Free to $1/million tokens
 
-Developers spend less time on boilerplate, more time on creative problem-solving.
+**What drives this:**
+- More competition (open source, international providers)
+- Better inference optimization (quantization, pruning)
+- Specialized hardware (AI chips optimized for inference)
+- Economic pressure (providers need market share)
 
-## Prediction 7: Regulation and Safety Take Center Stage
+### What This Unlocks
 
-### The Reality
+Applications that aren't viable at 2025 prices become practical:
 
-As AI becomes more capable, regulation intensifies. 2025 will see:
+**Real-time AI assistance** in IDEs without worrying about cost
+**Comprehensive code review** on every commit, not just critical changes
+**Personalized content generation** at scale
+**AI-powered customer support** even for low-cost products
 
-- **EU AI Act enforcement:** Fines for non-compliance
-- **Model transparency requirements:** Documenting training data and capabilities
-- **Safety benchmarks:** Required testing before deployment
-- **Liability frameworks:** Clear rules on who's responsible for AI errors
+**How I'm preparing:**
+- Designing features I'd build if costs were 10x lower
+- Watching for price drops that make borderline use cases viable
+- Building cost monitoring to quickly capitalize on price changes
+
+## Prediction 7: Regulation Catches Up (Slowly)
+
+### What's Happening Now
+
+Regulation lags far behind technology. The legal framework for AI is unclear, especially around:
+- Liability when AI makes mistakes
+- Copyright and training data
+- Privacy and data retention
+- Bias and discrimination
+
+### What I Expect in 2026
+
+**Initial regulatory frameworks emerge in EU and US:**
+
+- Clearer liability standards for AI-generated content
+- Disclosure requirements for AI involvement
+- Data retention policies for training and inference
+- Industry-specific regulations (medical, legal, financial)
+
+This won't be comprehensive—it'll be messy first attempts that create more questions than answers.
 
 ### What This Means for Developers
 
-```python
-class CompliantAISystem:
-    def __init__(self):
-        self.model = GPT4()
+**Build with compliance in mind from day one:**
 
-        # Required: Logging all interactions
-        self.audit_logger = AuditLogger(retention_days=365)
+- Log all AI interactions (prompt, response, model, timestamp)
+- Make AI involvement transparent to users
+- Build human oversight for high-stakes decisions
+- Understand domain-specific regulations (HIPAA, SOC 2, GDPR)
 
-        # Required: Content filtering
-        self.content_filter = ContentSafetyFilter(
-            block_categories=["violence", "hate_speech", "misinformation"]
-        )
+**How I'm preparing:**
+- Adding comprehensive logging to all AI features
+- Building human review workflows
+- Staying informed on regulatory developments
+- Designing systems that can adapt to new requirements
 
-        # Required: Explainability
-        self.explainer = ModelExplainer()
+## The Bigger Picture: Production AI Becomes Normal
 
-    async def generate(self, prompt: str):
-        # Log input
-        self.audit_logger.log_input(prompt)
+The overarching trend: AI moves from experimental to boring infrastructure.
 
-        # Filter input
-        if not self.content_filter.is_safe_input(prompt):
-            raise ContentViolation("Input violates content policy")
+**In 2024:** "Wow, we can use AI for this?"
+**In 2025:** "How do we make AI reliable for this?"
+**In 2026:** "Of course we're using AI for this."
 
-        # Generate
-        response = await self.model.complete(prompt)
+The developers who succeed in 2026 won't be the ones chasing the latest model releases. They'll be the ones who understand:
 
-        # Filter output
-        if not self.content_filter.is_safe_output(response):
-            response = "[Response filtered for policy violation]"
+- When to use AI vs. traditional code
+- How to build reliable systems around unreliable models
+- Which tasks benefit from AI vs. which don't
+- How to optimize for cost without sacrificing quality
 
-        # Log output
-        self.audit_logger.log_output(response)
+## Try These Forward-Looking Prompts
 
-        # Provide explanation
-        explanation = self.explainer.explain_decision(prompt, response)
+Here are prompts designed for the capabilities I expect in 2026:
 
-        return {
-            "response": response,
-            "explanation": explanation,
-            "audit_id": self.audit_logger.get_last_id()
-        }
+### Multi-Step Agent Prompt (for improved agentic capabilities)
+```
+Task: [Complex multi-step task description]
+
+Plan your approach:
+1. List all steps required to complete this task
+2. Identify which tools/APIs you'll need
+3. Note dependencies between steps
+4. Flag any steps that require human approval
+5. Execute the plan, showing progress after each step
+
+If you encounter an error:
+- Explain what went wrong
+- Suggest 2-3 alternative approaches
+- Ask for guidance if multiple valid paths exist
+
+[Provide task details]
 ```
 
-More overhead, but necessary for compliance and safety.
+### Specialized Model Router Prompt
+```
+Classify this task to determine the optimal model:
 
-## What Won't Happen in 2025
+Categories:
+- "simple_query" → Use fast, cheap model
+- "code_generation" → Use code specialist
+- "complex_reasoning" → Use flagship reasoning model
+- "multimodal" → Use vision-enabled model
+- "needs_human" → Escalate to human
 
-**AGI (Artificial General Intelligence):** Not happening. Models will get better but remain narrow tools.
+Return JSON:
+{
+  "category": "chosen category",
+  "confidence": 0-100,
+  "reasoning": "why this classification"
+}
 
-**Job apocalypse:** Developers won't be replaced. Tools become more powerful, roles evolve.
+Task: [describe task]
+```
 
-**Perfect reasoning:** Hallucination will still exist. Validation layers will still be necessary.
+### Context-Aware Retrieval Prompt
+```
+Given this query, identify the most relevant information needed:
 
-**Free inference:** Compute costs money. Expect ads, freemium models, or paid tiers.
+Query: [user question]
 
-## Practical Advice for Developers
+Available context sources:
+- Codebase (200K tokens)
+- Documentation (50K tokens)
+- Previous conversations (30K tokens)
+- External APIs
 
-**How to prepare for 2025:**
+Return:
+1. Which sources are relevant (ranked)
+2. Specific sections/files needed from each source
+3. Estimated tokens required for each source
 
-1. **Learn prompt engineering deeply:** It's not going away—it's becoming more important
-2. **Understand model limitations:** Don't trust blindly
-3. **Build with abstraction layers:** Make it easy to swap models as new ones emerge
-4. **Invest in validation infrastructure:** Always verify AI output
-5. **Stay current:** The field moves fast—allocate learning time
+This helps me build minimal context instead of dumping everything.
+```
 
-## Conclusion
+### Quality vs. Cost Optimization Prompt
+```
+Evaluate this task and recommend model selection:
 
-2025 will be the year AI transitions from impressive demos to reliable infrastructure. We'll see:
+Task: [description]
 
-- Specialized models optimizing costs and quality
-- Production-ready agentic systems
-- Massive context windows as standard
-- Multimodal capabilities by default
-- On-device models for routine tasks
-- AI-assisted development workflows
-- Increased regulation and safety requirements
+Considerations:
+- Required quality level (critical/high/medium/low)
+- Latency tolerance (real-time/seconds/minutes)
+- Budget constraint ($/request or $/month)
 
-The key insight: **AI won't replace developers—it will amplify them.** Those who learn to leverage these tools effectively will have a massive productivity advantage.
+Recommend:
+1. Optimal model for this task
+2. Cheaper alternative with quality trade-off
+3. When to upgrade from cheap to expensive model
+```
 
-The future isn't about AI doing everything. It's about AI and humans collaborating, each doing what they do best.
+### Compliance-Aware Prompt
+```
+Generate [content type] with these compliance requirements:
 
-Build accordingly.
+Requirements:
+- Industry: [industry with specific regulations]
+- Prohibited content: [list]
+- Required disclosures: [list]
+- Audit trail: [needed or not]
+
+Before generating:
+1. Confirm you understand the compliance requirements
+2. Flag any areas where the request conflicts with regulations
+3. Suggest modifications if needed
+
+Then generate compliant content.
+```
+
+## The Infrastructure Bets I'm Making
+
+Based on these predictions, here's where I'm investing time and resources:
+
+**1. Model-agnostic architecture:** Building systems that can swap models easily. When better/cheaper options emerge, I want to adopt them quickly.
+
+**2. Evaluation frameworks:** Systematic testing for model performance on MY tasks, not generic benchmarks.
+
+**3. Cost monitoring and optimization:** Detailed tracking of cost per feature, cost per user, cost per request.
+
+**4. Agentic patterns:** Learning to build reliable autonomous systems now, before they're fully mature.
+
+**5. Compliance infrastructure:** Logging, auditing, human review workflows built from day one.
+
+**6. Retrieval systems:** Smart context management that scales better than brute-force large contexts.
+
+## The Bottom Line
+
+AI in 2026 won't look radically different from late 2025. The models will be faster, cheaper, and slightly better. The real change is maturity:
+
+- Better infrastructure tools
+- Clearer best practices
+- More specialization
+- Less hype, more production reality
+
+The competitive advantage goes to developers who build reliable, cost-effective systems around imperfect models. Not to those chasing the latest benchmark scores.
+
+The best time to start building production AI was 2024. The second-best time is now. The patterns you learn today will compound as the technology improves.
+
+For more on the current state of AI models, see my [2025 evolution article](/blog/evolution-of-large-language-models-2024) and [technical comparison of leading models](/blog/claude-vs-gpt4-technical-comparison). And for practical guidance on what works today, check out my [capabilities and limitations guide](/blog/understanding-ai-model-capabilities-limitations).

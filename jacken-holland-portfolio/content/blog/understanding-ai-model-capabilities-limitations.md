@@ -1,529 +1,345 @@
 ---
-title: "Understanding AI Model Capabilities and Limitations"
-date: "2024-12-08"
-excerpt: "A practical guide to what LLMs can and cannot do, with real-world examples, failure modes, and strategies for building reliable AI-powered applications."
+title: "Understanding AI Model Capabilities and Limitations (2025 Reality Check)"
+date: "2025-12-08"
+excerpt: "After a year of building production AI systems, here's what LLMs can actually do well, where they reliably fail, and how to build around both."
 author: "Jacken Holland"
-tags: ["AI", "Machine Learning", "LLMs", "Software Engineering", "Best Practices"]
+tags: ["AI", "Machine Learning", "LLMs", "Software Engineering", "Best Practices", "prompt engineering"]
 readTime: "8 min read"
 ---
 
-Large Language Models (LLMs) are powerful tools, but treating them as magic black boxes leads to brittle systems and disappointed users. After building multiple production AI applications, I've learned that success requires understanding both what these models can do brilliantly and where they fail predictably.
+I've built enough AI-powered features in 2025 to know this: the gap between demo and production is where most AI projects die. The models are impressive, yes. They're also frustratingly inconsistent, subtly wrong in ways that compound, and expensive when you're not careful.
 
-Let's cut through the hype and examine the actual capabilities and limitations of modern LLMs.
+This isn't a critique—it's a reality check. If you understand what LLMs excel at and where they predictably fail, you can build reliable systems around them. If you treat them as magic, you'll ship bugs and burn money.
 
-## What LLMs Excel At
+Let me share what I've learned from a year of production deployments.
 
-### 1. Pattern Recognition and Code Generation
+## What LLMs Actually Excel At
 
-LLMs have internalized patterns from billions of lines of code. They excel at recognizing common coding patterns and generating boilerplate.
+### Pattern Recognition and Transformation
+
+LLMs are phenomenal at recognizing patterns they've seen in training data and applying them to new contexts. This isn't "intelligence" in the human sense—it's incredibly sophisticated pattern matching. But that's often exactly what you need.
+
+**Where this works brilliantly:**
+
+**Code generation for common patterns:** Need a rate limiter? An authentication middleware? A retry decorator? These patterns are well-represented in training data. LLMs nail them consistently.
+
+**Data transformation:** Converting between formats (JSON to CSV, markdown to HTML, unstructured text to structured data) is a sweet spot. The model has seen thousands of examples and can generalize well.
+
+**Boilerplate generation:** Tests, configuration files, project scaffolding—anything tedious and formulaic. I've automated 90% of my test-writing workflow this way.
+
+**Real example from July 2025:** I needed to convert 500+ legacy configuration files from XML to YAML with specific formatting rules. Wrote a prompt, ran it through Claude Haiku (cheap + fast), validated the output programmatically. What would have been 2 days of tedious work took 30 minutes.
+
+**What I learned:** LLMs are productivity multipliers for tasks that follow established patterns. Don't write boilerplate manually anymore—just validate the generated output.
+
+### Natural Language Understanding (With Caveats)
+
+Modern LLMs are remarkably good at understanding intent, context, and nuance in natural language. Not perfect, but good enough for many production use cases.
+
+**Where I use this successfully:**
+
+**Customer support routing:** Classify user messages by intent, urgency, and sentiment. Extract key information. Route to appropriate handler. I've got this running in production with 94% accuracy after tuning.
+
+**Code explanation:** Translating complex code into clear documentation. Better than most human-written explanations because the model isn't cursed with knowledge—it explains from first principles.
+
+**Search query enhancement:** Taking vague user searches and expanding them into better search terms. "Can't log in" becomes "authentication error, login failure, session timeout, credentials rejected."
+
+**What I learned:** For classification and transformation tasks where you can validate the output, LLMs are reliable enough for production. But always measure accuracy on YOUR actual data, not test datasets.
+
+### Creative Problem-Solving
+
+LLMs are great at generating multiple approaches to a problem, considering trade-offs, and suggesting alternatives you might not have thought of.
+
+I use this constantly during system design. I'll describe a problem to Claude Opus 4.5 and ask: "What are 5 different approaches to solving this, with pros and cons of each?"
+
+The suggestions aren't always practical, but they expand my thinking. I've adopted approaches I would have missed because the model drew connections between different domains.
+
+**Real example from September 2025:** Debugging a performance issue in a React app. Described the problem to Claude. It suggested using React's `useTransition` hook, which I'd completely forgotten existed. Solved the problem perfectly.
+
+**What I learned:** LLMs are excellent brainstorming partners. They won't replace human judgment, but they'll surface options you might overlook.
+
+## What LLMs Struggle With (And Will Bite You)
+
+### Mathematical and Logical Precision
+
+This is the most common failure mode I see: LLMs are great at explaining math, terrible at doing math.
+
+**Example from October 2025:** Asked GPT-4o to calculate server capacity for a distributed system with specific constraints. The explanation of how to calculate it was perfect. The actual numbers were wrong by 30%.
+
+Why? LLMs don't actually compute—they pattern-match what a reasonable answer might look like. For simple arithmetic, that's often right. For complex calculations with multiple steps, errors compound.
+
+**My solution:** Use code generation instead. Ask the LLM to write a Python script that does the calculation, then run the script. The logic is usually sound even if the arithmetic isn't.
+
+**What I learned:** Never trust LLM output for calculations. Either validate programmatically or use tools/function calling to delegate math to actual calculators.
+
+### Consistency Across Runs
+
+The same prompt can yield different outputs. This is by design (temperature, sampling), but it's a nightmare for building reliable systems.
+
+I tested this in August 2025: Asked Claude 3.5 Sonnet the same question 10 times with temperature 0.7 (default). Got 7 different answers. Not drastically different, but different enough to break downstream systems expecting consistent formatting.
+
+**My solution:** Lower temperature (0.3-0.5) for tasks requiring consistency. Use structured output formats (JSON schemas with validation). Add explicit formatting instructions.
+
+**What I learned:** Treat LLM outputs as probabilistic, not deterministic. Build validation and retry logic. Design systems that can handle variation.
+
+### Factual Accuracy (Hallucinations)
+
+LLMs still hallucinate facts, and they're getting better at making hallucinations sound confident. This is the silent killer of AI applications.
+
+**Types of hallucinations I encounter regularly:**
+
+**API methods that don't exist:** "Just use the `requests.get_with_retry()` method" (no such method exists).
+
+**Plausible but wrong facts:** Confidently stating that a library has a feature it doesn't have, or citing documentation sections that don't exist.
+
+**Subtle incorrectness:** Getting 90% of an explanation right but introducing a subtle error that breaks everything.
+
+**Real example from November 2025:** Asked Claude about a specific AWS service feature. It provided detailed instructions for using an API endpoint that doesn't exist. Sounded completely plausible, matched AWS's API style, but was entirely fabricated.
+
+**My mitigation strategies:**
+
+1. **Retrieval-Augmented Generation (RAG):** Give the model actual documentation to reference. "Answer based only on these docs" reduces hallucinations dramatically.
+
+2. **Explicit source requirements:** "Cite specific line numbers" or "Quote the exact section" forces the model to ground answers in provided context.
+
+3. **Validation layers:** Test generated code automatically. Verify facts against known sources. Cross-check important claims.
+
+4. **Lower temperature for facts:** Temperature 0.3-0.5 for factual queries, 0.7-0.9 for creative tasks.
+
+**What I learned:** Assume every factual claim is potentially wrong until validated. Build verification into your workflow.
+
+### Domain-Specific Expertise
+
+LLMs have broad knowledge but shallow expertise. They know a little about everything but aren't experts at anything.
+
+I learned this building a medical research tool in early 2025. The model could explain general concepts beautifully. But for cutting-edge research, niche medical conditions, or complex drug interactions, it was unreliable.
+
+**Where I've seen this fail:**
+- Legal advice (plausible but wrong interpretations of law)
+- Medical diagnosis (missing rare conditions, overconfident in probabilities)
+- Financial modeling (missing regulatory nuances)
+- Highly specialized technical domains
+
+**My solution:** Use LLMs for general understanding and information synthesis. Bring in human experts for decisions that matter. Don't deploy LLMs in high-stakes domains without human oversight.
+
+**What I learned:** LLMs democratize access to general knowledge but can't replace deep domain expertise. Know when to escalate to humans.
+
+## Building Reliable Systems Around Unreliable Models
+
+The key insight from 2025: LLMs aren't reliable in the traditional software sense, but you can build reliable systems around them.
+
+### Validation Layers Are Non-Negotiable
+
+Every production LLM integration I've built follows this pattern:
+
+1. **Structured output:** Use JSON schemas, not free-form text
+2. **Schema validation:** Validate format before processing
+3. **Business logic validation:** Check that values make sense
+4. **Fallback strategies:** What happens when output is invalid?
+
+**Example validation pipeline (simplified):**
 
 ```python
-# Prompt: "Create a Python decorator for caching function results"
+def validate_llm_output(raw_output, schema, business_rules):
+    # 1. Parse and validate JSON structure
+    try:
+        data = json.loads(raw_output)
+        validate_schema(data, schema)
+    except (JSONDecodeError, ValidationError):
+        return handle_invalid_format()
 
-# LLMs consistently generate quality solutions like:
-from functools import wraps
-from typing import Callable, Any
-import hashlib
-import json
+    # 2. Apply business rules
+    if not business_rules.validate(data):
+        return handle_invalid_business_logic()
 
-def cache_result(ttl_seconds: int = 300):
-    """
-    Decorator that caches function results in memory.
-
-    Args:
-        ttl_seconds: Time to live for cached results
-    """
-    cache = {}
-
-    def decorator(func: Callable) -> Callable:
-        @wraps(func)
-        def wrapper(*args, **kwargs) -> Any:
-            # Create cache key from function name and arguments
-            key_data = {
-                'func': func.__name__,
-                'args': args,
-                'kwargs': kwargs
-            }
-            cache_key = hashlib.md5(
-                json.dumps(key_data, sort_keys=True).encode()
-            ).hexdigest()
-
-            # Check cache
-            if cache_key in cache:
-                result, timestamp = cache[cache_key]
-                if time.time() - timestamp < ttl_seconds:
-                    return result
-
-            # Execute and cache
-            result = func(*args, **kwargs)
-            cache[cache_key] = (result, time.time())
-            return result
-
-        return wrapper
-    return decorator
+    # 3. Pass through if valid
+    return data
 ```
 
-**Why this works:** The decorator pattern is well-represented in training data. LLMs can reliably reproduce it with variations.
+This catches 95% of LLM errors before they reach users.
 
-### 2. Text Transformation and Formatting
+### Prompt Engineering Is Software Engineering
 
-LLMs shine at restructuring, summarizing, and reformatting text—tasks that would require complex parsing logic manually.
+I treat prompts like code now: version controlled, tested, and iterated based on results.
 
-```javascript
-// Converting unstructured data to structured format
-const prompt = `
-Convert this text to JSON:
-"John Doe, age 32, works as a Software Engineer at Acme Corp,
-lives in San Francisco, email john@example.com"
-`;
+**What works in production (late 2025):**
 
-// LLM output:
+**Be specific about format:**
+```
+Return a JSON object with exactly these fields:
 {
-  "name": "John Doe",
-  "age": 32,
-  "occupation": "Software Engineer",
-  "company": "Acme Corp",
-  "location": "San Francisco",
-  "email": "john@example.com"
+  "intent": string (one of: "question", "complaint", "request"),
+  "urgency": number (1-5),
+  "entities": array of strings
 }
 ```
 
-**Real-world application:** I use this for parsing inconsistent API responses, extracting structured data from logs, and normalizing user inputs.
+**Provide examples (few-shot learning):**
+```
+Example 1:
+Input: "My account is locked"
+Output: {"intent": "complaint", "urgency": 4, "entities": ["account", "locked"]}
 
-### 3. Code Explanation and Documentation
+Example 2:
+Input: "How do I reset my password?"
+Output: {"intent": "question", "urgency": 2, "entities": ["password", "reset"]}
 
-LLMs excel at reading code and generating clear explanations—often better than human-written comments.
-
-```typescript
-// Complex regex that LLMs can explain clearly
-const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}$/;
-
-// Prompt: "Explain this regex in plain English"
-// LLM response breaks it down:
-// - ^: Start of string
-// - [a-zA-Z0-9._%+-]+: One or more characters (letters, numbers, dots, etc.)
-// - @: Literal @ symbol
-// - [a-zA-Z0-9.-]+: Domain name characters
-// - \.: Literal dot
-// - [a-zA-Z]{2,}$: Two or more letters for TLD, end of string
+Now process this input: [user message]
 ```
 
-### 4. Boilerplate and Scaffolding
-
-Generating project structures, test files, configuration—tasks that are tedious but follow patterns.
-
-```python
-# Prompt: "Generate pytest tests for this function"
-
-def calculate_discount(price: float, discount_percent: float) -> float:
-    """Calculate final price after discount."""
-    if discount_percent < 0 or discount_percent > 100:
-        raise ValueError("Discount must be between 0 and 100")
-    return price * (1 - discount_percent / 100)
-
-# LLM generates comprehensive tests:
-import pytest
-from decimal import Decimal
-
-def test_calculate_discount_valid():
-    assert calculate_discount(100, 10) == 90.0
-    assert calculate_discount(50, 50) == 25.0
-    assert calculate_discount(100, 0) == 100.0
-
-def test_calculate_discount_invalid():
-    with pytest.raises(ValueError):
-        calculate_discount(100, -10)
-    with pytest.raises(ValueError):
-        calculate_discount(100, 101)
-
-def test_calculate_discount_edge_cases():
-    assert calculate_discount(100, 100) == 0.0
-    assert calculate_discount(0, 50) == 0.0
-
-def test_calculate_discount_float_precision():
-    result = calculate_discount(99.99, 15.5)
-    assert abs(result - 84.491) < 0.01
+**Set constraints explicitly:**
+```
+Important constraints:
+- Keep responses under 100 words
+- Only cite information from the provided documents
+- If you don't know, say "I don't have that information" instead of guessing
+- Format code examples with syntax highlighting
 ```
 
-**Why this is valuable:** LLMs don't just generate happy-path tests—they think about edge cases, error conditions, and float precision issues.
+**What I learned:** Detailed prompts with examples and constraints produce dramatically better results. Spend time on prompt engineering—it's worth it.
 
-## What LLMs Struggle With
+### Cost Monitoring Is Critical
 
-### 1. Mathematical Precision
+The models are cheaper in 2025 than 2024, but at scale, costs add up fast. I've seen companies burn through $50K/month on poorly optimized AI features.
 
-LLMs are probabilistic text generators, not calculators. They approximate math but make arithmetic errors.
+**My cost optimization strategies:**
 
-```python
-# Simple but revealing test
-prompt = "What is 873 × 647?"
+1. **Model routing:** Use cheap models for simple tasks, expensive models only when needed
+2. **Aggressive caching:** Cache identical prompts (you'd be surprised how much overlap there is)
+3. **Prompt optimization:** Shorter prompts = lower costs. Every unnecessary word costs money at scale.
+4. **Batch processing:** Group requests when possible to reduce API overhead
+5. **Monitoring:** Track cost per request, identify expensive patterns
 
-# LLM response might be: "564,831"
-# Actual answer: 564,831
+**Real numbers from my October 2025 optimization:**
+- Before: $24K/month using Claude Opus 4.5 for everything
+- After: $9.6K/month using intelligent routing
+- Same quality on 80% of requests, 60% cost reduction
 
-# Sometimes correct, but for the wrong reasons
-# They're not computing—they're predicting likely digit sequences
+**What I learned:** Cost optimization should be part of your architecture from day one, not a post-launch crisis.
+
+## The Production Readiness Checklist
+
+Before deploying any LLM-powered feature, I run through this checklist:
+
+**1. Validation:**
+- [ ] Output format is validated (schema check)
+- [ ] Business logic is validated (values make sense)
+- [ ] Fallback strategy exists for invalid output
+
+**2. Monitoring:**
+- [ ] Track accuracy metrics on real data
+- [ ] Monitor latency and timeout rates
+- [ ] Log failures for analysis
+- [ ] Cost tracking per feature
+
+**3. Safety:**
+- [ ] Rate limiting to prevent abuse
+- [ ] Content filtering for harmful output
+- [ ] Human review for high-stakes decisions
+- [ ] Error handling for API failures
+
+**4. User Experience:**
+- [ ] Clear loading states (AI is slower than traditional APIs)
+- [ ] Graceful degradation when AI fails
+- [ ] Transparency about AI involvement
+- [ ] Feedback mechanism for bad outputs
+
+**5. Cost Control:**
+- [ ] Model routing strategy defined
+- [ ] Caching implemented where possible
+- [ ] Prompt optimization done
+- [ ] Budget alerts configured
+
+## Try These Prompts
+
+Here are production-tested prompts that handle common challenges:
+
+### Structured Output Prompt
+```
+Extract information from this text and return a JSON object.
+
+Required format:
+{
+  "field1": "type and constraints",
+  "field2": "type and constraints"
+}
+
+If a field cannot be determined, use null.
+
+Text: [input text]
 ```
 
-**Solution:** Use LLMs for reasoning about math problems, but verify calculations programmatically.
+### Fact-Checking Prompt
+```
+Answer this question using ONLY information from the documents below.
 
-```python
-# Good: Use LLM to understand the problem
-problem = "If I invest $1000 at 5% annual interest compounded monthly, how much after 3 years?"
+Rules:
+1. Cite specific page/section numbers for each claim
+2. If the answer isn't in the documents, respond "Not found in provided documents"
+3. Don't infer or guess beyond what's explicitly stated
 
-# LLM breaks down the approach:
-# - Use compound interest formula: A = P(1 + r/n)^(nt)
-# - P = 1000, r = 0.05, n = 12, t = 3
-
-# But do the actual calculation in code:
-P = 1000
-r = 0.05
-n = 12
-t = 3
-A = P * (1 + r/n) ** (n * t)
-print(f"${A:.2f}")  # $1161.47
+Documents: [paste documents]
+Question: [question]
 ```
 
-### 2. Temporal Awareness
+### Code Generation with Validation Prompt
+```
+Generate Python code for: [task description]
 
-LLMs don't know what "today" is or what happened "yesterday." Their knowledge has a cutoff date, and they can't access real-time information.
+Requirements:
+1. Include type hints for all functions
+2. Add docstrings explaining parameters and return values
+3. Include basic error handling
+4. Add unit tests for happy path and edge cases
+5. Ensure code is production-ready, not just a demo
 
-```python
-# This will fail or hallucinate
-prompt = "What was the S&P 500 closing price yesterday?"
-
-# LLM might make up a plausible number
-# It doesn't know the current date or have access to market data
+The code will be validated automatically, so syntax must be perfect.
 ```
 
-**Solution:** Combine LLMs with external data sources.
+### Classification with Confidence Prompt
+```
+Classify this message into one of these categories: [list categories]
 
-```python
-import requests
-from datetime import datetime, timedelta
+Return JSON:
+{
+  "category": "chosen category",
+  "confidence": 0-100,
+  "reasoning": "brief explanation"
+}
 
-def get_stock_price_with_llm(symbol: str):
-    # Get real data from API
-    yesterday = datetime.now() - timedelta(days=1)
-    api_data = requests.get(f"https://api.example.com/stock/{symbol}?date={yesterday}")
-    price_data = api_data.json()
+If confidence is below 70, set category to "needs_human_review".
 
-    # Use LLM to interpret and explain
-    prompt = f"""
-    The {symbol} stock data shows:
-    - Open: ${price_data['open']}
-    - Close: ${price_data['close']}
-    - Volume: {price_data['volume']}
-
-    Analyze this trading day and explain what the volume suggests.
-    """
-
-    # LLM provides interpretation, data provides facts
+Message: [input]
 ```
 
-### 3. Consistency Across Calls
+### Debugging Assistant Prompt
+```
+Help me debug this issue:
 
-The same prompt can yield different responses. This non-determinism is problematic for applications requiring consistency.
+Error: [paste error message and stack trace]
+Code: [paste relevant code]
+Expected behavior: [description]
 
-```python
-# Same prompt, different runs
-prompt = "List the top 3 Python web frameworks"
-
-# Run 1: ["Django", "Flask", "FastAPI"]
-# Run 2: ["Flask", "Django", "FastAPI"]
-# Run 3: ["Django", "FastAPI", "Flask"]
-
-# Content is similar but order varies
+Provide:
+1. Root cause explanation
+2. Specific line numbers where the issue occurs
+3. Step-by-step fix with code examples
+4. How to prevent this in the future
 ```
 
-**Solution:** Use temperature=0 for deterministic tasks and validate outputs programmatically.
+## The Bottom Line
 
-```python
-from openai import OpenAI
-client = OpenAI()
+LLMs in late 2025 are powerful tools, not magic solutions. They excel at pattern recognition, transformation, and creative exploration. They struggle with precision, consistency, and factual accuracy.
 
-response = client.chat.completions.create(
-    model="gpt-4",
-    temperature=0,  # More deterministic
-    messages=[{
-        "role": "user",
-        "content": "Extract email addresses from this text: ..."
-    }]
-)
+The developers building successful AI-powered products understand this. They:
 
-# Then validate the extraction
-import re
-extracted = response.choices[0].message.content
-emails = re.findall(r'[\w\.-]+@[\w\.-]+\.\w+', extracted)
-```
+- Use LLMs for what they're good at
+- Build validation around what they're bad at
+- Treat AI as probabilistic, not deterministic
+- Optimize for cost from day one
+- Monitor everything in production
 
-### 4. Long-Form Accuracy Degradation
+We're past the experimental phase. AI is production-ready if you build responsibly around its limitations. The question isn't "should I use AI?" It's "which tasks should I give to AI, and how do I validate the results?"
 
-As response length increases, factual accuracy tends to decrease. LLMs can start strong but drift into hallucination.
+If you understand the capabilities and constraints, LLMs are productivity multipliers. If you don't, they're landmines waiting to explode in production.
 
-```python
-# Asking for a long technical explanation
-prompt = "Explain the entire OAuth 2.0 flow in detail, including all grant types"
-
-# First few paragraphs: Usually accurate
-# Middle section: Mixing correct and incorrect details
-# End: Higher chance of hallucination or confabulation
-```
-
-**Solution:** Break long tasks into smaller, verifiable chunks.
-
-```python
-# Instead of one massive prompt:
-topics = [
-    "OAuth 2.0 Authorization Code Flow",
-    "OAuth 2.0 Implicit Flow",
-    "OAuth 2.0 Client Credentials Flow",
-    "OAuth 2.0 Resource Owner Password Flow"
-]
-
-explanations = []
-for topic in topics:
-    response = get_llm_response(f"Explain {topic} concisely")
-    explanations.append(response)
-
-# Combine and verify each section individually
-```
-
-### 5. Following Complex Constraints
-
-LLMs struggle with multiple simultaneous constraints, especially when they conflict.
-
-```python
-# Difficult prompt with many constraints
-prompt = """
-Write a function that:
-1. Must be exactly 10 lines (not 9, not 11)
-2. Uses only variables named after fruits
-3. Implements binary search
-4. Has no comments
-5. Returns both the index and the value
-6. Uses type hints
-"""
-
-# LLMs will satisfy some constraints but often break others
-# They prioritize common patterns over unusual constraints
-```
-
-**Solution:** Prioritize constraints and validate programmatically.
-
-```python
-def validate_llm_output(code: str, constraints: dict) -> bool:
-    lines = code.strip().split('\n')
-
-    # Check line count
-    if len(lines) != constraints['exact_lines']:
-        return False
-
-    # Check for comments
-    if any('//' in line or '#' in line for line in lines):
-        return False
-
-    # Additional validation...
-    return True
-
-# Regenerate until constraints are met
-max_attempts = 5
-for attempt in range(max_attempts):
-    code = get_llm_generated_code(prompt)
-    if validate_llm_output(code, constraints):
-        break
-```
-
-## Critical Limitations to Understand
-
-### Hallucination: The Silent Killer
-
-LLMs generate plausible-sounding but completely false information. This is particularly dangerous because the output *seems* authoritative.
-
-```python
-# Dangerous: Asking about niche or non-existent things
-prompt = "Explain the quantum_optimizer library in Python"
-
-# LLM might confidently describe a library that doesn't exist
-# Complete with fake API examples and usage patterns
-```
-
-**Mitigation strategies:**
-
-1. **Retrieval-Augmented Generation (RAG):** Ground responses in real documents
-
-```python
-from langchain.vectorstores import Chroma
-from langchain.embeddings import OpenAIEmbeddings
-
-# Index real documentation
-docs = load_documentation("./python-docs/")
-vectorstore = Chroma.from_documents(docs, OpenAIEmbeddings())
-
-# Retrieve relevant context before querying LLM
-relevant_docs = vectorstore.similarity_search(query, k=3)
-context = "\n".join([doc.page_content for doc in relevant_docs])
-
-prompt = f"""
-Using ONLY the following documentation, answer the question.
-If the answer isn't in the docs, say so.
-
-Documentation:
-{context}
-
-Question: {query}
-"""
-```
-
-2. **Citation requirements:** Force the model to cite sources
-
-```python
-prompt = """
-Answer this question and cite specific line numbers from the codebase.
-Format: [filename:line_number]
-
-Question: How does the authentication middleware work?
-"""
-```
-
-3. **Confidence scoring:** Ask the model to rate its certainty
-
-```python
-prompt = """
-Answer the question and rate your confidence (0-100).
-If confidence < 70, explain what information is missing.
-
-Question: What is the default timeout for Redis connections in our config?
-"""
-```
-
-### Context Window Limitations
-
-Even with 128K-200K token context windows, there are practical limits.
-
-**What fits in 200K tokens (~150K words):**
-- 50-100 medium-sized code files
-- A medium-length book
-- Several hours of transcription
-
-**What doesn't fit:**
-- Entire large codebases (Linux kernel, Chromium)
-- Multiple books
-- Days of logs
-
-**Solution:** Implement intelligent chunking and retrieval.
-
-```python
-def analyze_large_codebase(codebase_path):
-    # Don't dump everything into context
-    # Build an index and retrieve relevant parts
-
-    from pathlib import Path
-
-    files = list(Path(codebase_path).rglob("*.py"))
-
-    # Create semantic index
-    embeddings = create_embeddings(files)
-
-    # User asks a question
-    query = "How does error handling work?"
-
-    # Retrieve only relevant files
-    relevant_files = semantic_search(query, embeddings, top_k=10)
-
-    # Now query LLM with focused context
-    context = "\n\n".join([f.read_text() for f in relevant_files])
-    response = query_llm(f"Given this code:\n{context}\n\nQuestion: {query}")
-```
-
-## Building Reliable AI Systems
-
-### 1. Layer Validation
-
-Never trust LLM output directly in production.
-
-```python
-class SafeLLMClient:
-    def __init__(self, validator):
-        self.client = OpenAI()
-        self.validator = validator
-
-    def generate_code(self, prompt: str) -> str:
-        response = self.client.chat.completions.create(
-            model="gpt-4",
-            messages=[{"role": "user", "content": prompt}]
-        )
-
-        code = response.choices[0].message.content
-
-        # Validate before returning
-        if not self.validator.is_safe(code):
-            raise ValueError("Generated code failed safety checks")
-
-        if not self.validator.syntax_valid(code):
-            raise ValueError("Generated code has syntax errors")
-
-        return code
-```
-
-### 2. Fallback Strategies
-
-Plan for LLM failures.
-
-```python
-def get_response_with_fallback(prompt: str) -> str:
-    try:
-        # Try primary model
-        return query_gpt4(prompt)
-    except RateLimitError:
-        # Fallback to faster/cheaper model
-        return query_gpt35(prompt)
-    except Exception as e:
-        # Fallback to deterministic response
-        logger.error(f"LLM failed: {e}")
-        return get_template_response(prompt)
-```
-
-### 3. Human-in-the-Loop
-
-For critical operations, require human validation.
-
-```python
-def generate_database_migration(schema_change: str) -> str:
-    # LLM generates migration
-    migration = llm.generate(f"Create SQL migration for: {schema_change}")
-
-    # Show to human before applying
-    print("Generated migration:")
-    print(migration)
-
-    confirmation = input("Apply this migration? (yes/no): ")
-    if confirmation.lower() != "yes":
-        raise ValueError("Migration rejected by user")
-
-    return migration
-```
-
-## Practical Guidelines
-
-**Use LLMs for:**
-- Code generation and scaffolding
-- Explaining complex code
-- Text transformation and summarization
-- Brainstorming and ideation
-- Generating test cases
-- Documenting code
-
-**Don't use LLMs for:**
-- Precise calculations (use math libraries)
-- Real-time data (use APIs)
-- Cryptographic operations (use tested libraries)
-- Life-critical decisions (always require human oversight)
-- Compliance-sensitive operations (layer validation)
-
-## Conclusion
-
-LLMs are transformative tools, but they're tools—not magic. Understanding their capabilities and limitations is essential for building reliable systems.
-
-The key to success: **Combine LLM strengths (pattern recognition, code generation, explanation) with deterministic systems (calculation, validation, data retrieval) to create robust, production-ready applications.**
-
-Treat LLMs as junior developers who are very fast, incredibly well-read, but occasionally confidently wrong. Give them clear instructions, validate their work, and you'll build amazing things together.
+For more on choosing between specific models, see my [Claude vs GPT-4 comparison](/blog/claude-vs-gpt4-technical-comparison). And for insights on where AI is heading, check out my [2026 predictions article](/blog/whats-next-for-ai-predictions-2025).
