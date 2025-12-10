@@ -31,6 +31,9 @@ export const metadata: Metadata = {
   ],
   authors: [{ name: "Jacken Holland" }],
   creator: "Jacken Holland",
+  verification: {
+    google: "R6cP6QkwPKZ3WS-sVm5napqEkmRKLPu48-f6L8lQAY0",
+  },
   openGraph: {
     type: "website",
     locale: "en_US",

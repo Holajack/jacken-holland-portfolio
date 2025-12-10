@@ -2,6 +2,7 @@ import { Metadata } from 'next';
 import Link from 'next/link';
 import { getPostBySlug, getPostSlugs, formatDate } from '../../lib/blog';
 import FadeIn from '../../components/animations/FadeIn';
+import JsonLd from '../../components/JsonLd';
 
 interface BlogPostPageProps {
   params: {
@@ -36,8 +37,35 @@ export async function generateMetadata({ params }: BlogPostPageProps): Promise<M
 export default async function BlogPostPage({ params }: BlogPostPageProps) {
   const post = await getPostBySlug(params.slug);
 
+  const blogPostSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'BlogPosting',
+    headline: post.title,
+    description: post.excerpt,
+    author: {
+      '@type': 'Person',
+      name: post.author,
+      url: 'https://jackenholland.dev'
+    },
+    datePublished: post.date,
+    dateModified: post.date,
+    publisher: {
+      '@type': 'Person',
+      name: 'Jacken Holland',
+      url: 'https://jackenholland.dev'
+    },
+    mainEntityOfPage: {
+      '@type': 'WebPage',
+      '@id': `https://jackenholland.dev/blog/${params.slug}`
+    },
+    keywords: post.tags.join(', '),
+    articleSection: 'Technology',
+    inLanguage: 'en-US'
+  };
+
   return (
     <main className="min-h-screen pt-24 pb-16 px-4 sm:px-6 lg:px-8">
+      <JsonLd data={blogPostSchema} />
       <article className="container mx-auto max-w-4xl">
         <Link
           href="/blog"

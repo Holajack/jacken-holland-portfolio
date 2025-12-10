@@ -26,21 +26,25 @@
     <loc>https://jackenholland.dev/blog/evolution-of-large-language-models-2024</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/claude-vs-gpt4-technical-comparison</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/understanding-ai-model-capabilities-limitations</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
-    <loc>https://jackenholland.dev/blog/what-next-for-ai-predictions-2025</loc>
+    <loc>https://jackenholland.dev/blog/whats-next-for-ai-predictions-2025</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
 
   <!-- Blog Posts - AI in Workplace -->
@@ -48,21 +52,25 @@
     <loc>https://jackenholland.dev/blog/integrating-ai-into-development-workflow</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/ai-powered-code-review-best-practices</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/using-ai-assistants-debugging-problem-solving</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/developer-guide-to-prompt-engineering</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
 
   <!-- Blog Posts - Web Development -->
@@ -70,21 +78,25 @@
     <loc>https://jackenholland.dev/blog/building-performant-nextjs-applications</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/typescript-best-practices-large-codebases</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/modern-css-patterns-tailwind-to-css-in-js</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
   <url>
-    <loc>https://jackenholland.dev/blog/web-performance-optimization-2024</loc>
+    <loc>https://jackenholland.dev/blog/web-performance-optimization-2025</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-09</lastmod>
   </url>
 
   <!-- Blog Posts - TypeScript/JavaScript -->
@@ -92,20 +104,24 @@
     <loc>https://jackenholland.dev/blog/advanced-typescript-patterns</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-05</lastmod>
   </url>
   <url>
-    <loc>https://jackenholland.dev/blog/javascript-array-methods-complete-guide</loc>
+    <loc>https://jackenholland.dev/blog/javascript-array-methods-guide</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-05</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/async-await-best-practices-pitfalls</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-05</lastmod>
   </url>
   <url>
     <loc>https://jackenholland.dev/blog/type-safety-in-react-tips-and-tricks</loc>
     <changefreq>monthly</changefreq>
     <priority>0.8</priority>
+    <lastmod>2025-12-05</lastmod>
   </url>
 </urlset>

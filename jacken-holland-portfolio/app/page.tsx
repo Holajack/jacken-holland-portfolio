@@ -4,12 +4,36 @@ import { SKILLS, SOCIAL_LINKS } from './lib/constants';
 import ProjectCard from './components/ProjectCard';
 import TerminalText from './components/animations/TerminalText';
 import FadeIn from './components/animations/FadeIn';
+import JsonLd from './components/JsonLd';
 
 export default async function HomePage() {
   const featuredRepos = await getPinnedRepos();
 
+  const personSchema = {
+    '@context': 'https://schema.org',
+    '@type': 'Person',
+    name: 'Jacken Holland',
+    url: 'https://jackenholland.dev',
+    image: 'https://github.com/holajack.png',
+    jobTitle: 'Full-Stack Developer',
+    worksFor: {
+      '@type': 'Organization',
+      name: 'Independent'
+    },
+    sameAs: [
+      'https://github.com/holajack',
+      'https://linkedin.com/in/jackenholland'
+    ],
+    knowsAbout: [
+      'React', 'Next.js', 'TypeScript', 'JavaScript',
+      'Node.js', 'Web Development', 'Frontend Development',
+      'Full-Stack Development', 'AI Integration'
+    ]
+  };
+
   return (
     <>
+      <JsonLd data={personSchema} />
       {/* Hero Section */}
       <section className="min-h-screen flex items-center justify-center px-4 sm:px-6 lg:px-8 pt-16">
         <div className="container mx-auto max-w-4xl text-center">
